@@ -1,10 +1,12 @@
 cff-version: 1.2.0
-message: "If you use this code, please cite it as below."
-title: "AFI-Talk: personalized recognition of functional phrases in adolescents with childhood apraxia of speech"
+message: "To cite the study, cite its OSF preregistration. To cite this code, use the entry below."
+type: software
+title: "AFI-Talk: code for a preregistered study of personalized phrase recognition in adolescents with childhood apraxia of speech"
+abstract: "Analysis program, system modules, simulations and tests for a preregistered study that compares a recognizer trained on a few recordings of one adolescent with childhood apraxia of speech against Whisper and against the same kind of recognizer trained on other adolescents, in a closed task of twelve phrases in Brazilian Portuguese."
 authors:
   - family-names: "Collavini Cunha"
     given-names: "Marco Antonio"
-repository-code: "https://github.com/marco2112collavinicunha-tech/afi-talk"
+repository-code: "https://github.com/marco-cunha-21/afi-talk"
 license: MIT
 keywords:
   - childhood apraxia of speech
