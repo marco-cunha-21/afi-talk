@@ -1,0 +1,1457 @@
+{
+ "SINTETICO": true,
+ "parcial": false,
+ "completa_como_registrada": true,
+ "aviso": "execução com os parâmetros registrados",
+ "resultado": "aprovada",
+ "criterio": "taxa_observada_5",
+ "texto_do_criterio": "reprovada se, em alguma célula nula, a taxa de rejeição a 4% observada passar de 5% (campo 18)",
+ "escolhas_declaradas": {
+  "camadas": "iguais",
+  "sementes": "registro",
+  "onde": "Protocolo, seção 8"
+ },
+ "leituras_da_execucao": [
+  "estudo degenerado (erro-padrão zero, sem veredito) conta como não rejeição no denominador das réplicas",
+  "os sorteios do igualado de cada estudo sintético usam a semente do estudo (estudo.chaves.SEMENTE) com os mesmos códigos S00, S01...; a ordem dos doadores se repete entre as réplicas, e os vetores mudam",
+  "nesses mundos o Personalizado reduzido não é exercido: a contagem por célula está em exercicio_no_piloto e exercicio_nas_replicas, e o reduzido tem testes próprios (Protocolo, seção 8)",
+  "o aviso de não convergência da regressão logística é contado por célula, no piloto e nas réplicas, e não muda nenhum ajuste (campo 15)"
+ ],
+ "semente": 20261120,
+ "semente_dos_mundos": 20261005,
+ "celulas": [
+  {
+   "mundo": "nulo_exato",
+   "N": 3,
+   "indice_da_celula": 0,
+   "replicas": 2000,
+   "piloto": 2000,
+   "ganho_verdadeiro_estimado": -0.01488634259259258,
+   "rejeicoes_a_4pct": 3,
+   "degenerados_sem_veredito": 7,
+   "exercicio_no_piloto": {
+    "configuracoes_escolhidas": {
+     "12/regressao_logistica": 5700,
+     "12/knn_k1": 300
+    },
+    "configuracoes_do_igualado": {
+     "12/regressao_logistica": 5988,
+     "12/knn_k1": 12
+    },
+    "rodadas": 6000,
+    "rodadas_com_personalizado_reduzido": 0
+   },
+   "exercicio_nas_replicas": {
+    "configuracoes_escolhidas": {
+     "12/regressao_logistica": 5735,
+     "12/knn_k1": 265
+    },
+    "configuracoes_do_igualado": {
+     "12/regressao_logistica": 5982,
+     "12/knn_k1": 12018
+    },
+    "rodadas": 18000,
+    "rodadas_com_personalizado_reduzido": 0
+   },
+   "convergencia_da_regressao_logistica": {
+    "piloto": {
+     "ajustes": 173460,
+     "ajustes_sem_convergir": 0,
+     "estudos_com_aviso": 0,
+     "avisos": []
+    },
+    "replicas": {
+     "ajustes": 173375,
+     "ajustes_sem_convergir": 0,
+     "estudos_com_aviso": 0,
+     "avisos": []
+    }
+   },
+   "taxa": 0.0015,
+   "wilson95": [
+    0.0005102635836384819,
+    0.004401032555770693
+   ],
+   "segundos_piloto": 1901.7178795337677,
+   "segundos_replicas": 4247.140926122665,
+   "segundos_por_estudo_do_piloto": 0.9508589397668838,
+   "segundos_por_replica": 2.123570463061333,
+   "reprova": false
+  },
+  {
+   "mundo": "nulo_exato",
+   "N": 5,
+   "indice_da_celula": 1,
+   "replicas": 2000,
+   "piloto": 2000,
+   "ganho_verdadeiro_estimado": -0.022351180555555544,
+   "rejeicoes_a_4pct": 18,
+   "degenerados_sem_veredito": 0,
+   "exercicio_no_piloto": {
+    "configuracoes_escolhidas": {
+     "12/regressao_logistica": 9500,
+     "12/knn_k1": 500
+    },
+    "configuracoes_do_igualado": {
+     "12/regressao_logistica": 10000
+    },
+    "rodadas": 10000,
+    "rodadas_com_personalizado_reduzido": 0
+   },
+   "exercicio_nas_replicas": {
+    "configuracoes_escolhidas": {
+     "12/regressao_logistica": 9501,
+     "12/knn_k1": 499
+    },
+    "configuracoes_do_igualado": {
+     "12/regressao_logistica": 49998,
+     "12/knn_k1": 2
+    },
+    "rodadas": 50000,
+    "rodadas_com_personalizado_reduzido": 0
+   },
+   "convergencia_da_regressao_logistica": {
+    "piloto": {
+     "ajustes": 329500,
+     "ajustes_sem_convergir": 0,
+     "estudos_com_aviso": 0,
+     "avisos": []
+    },
+    "replicas": {
+     "ajustes": 1369461,
+     "ajustes_sem_convergir": 0,
+     "estudos_com_aviso": 0,
+     "avisos": []
+    }
+   },
+   "taxa": 0.009,
+   "wilson95": [
+    0.005700499728577407,
+    0.014182040701612969
+   ],
+   "segundos_piloto": 3037.702732563019,
+   "segundos_replicas": 21040.356529712677,
+   "segundos_por_estudo_do_piloto": 1.5188513662815093,
+   "segundos_por_replica": 10.52017826485634,
+   "reprova": false
+  },
+  {
+   "mundo": "nulo_exato",
+   "N": 8,
+   "indice_da_celula": 2,
+   "replicas": 2000,
+   "piloto": 2000,
+   "ganho_verdadeiro_estimado": -0.022082986111111102,
+   "rejeicoes_a_4pct": 38,
+   "degenerados_sem_veredito": 0,
+   "exercicio_no_piloto": {
+    "configuracoes_escolhidas": {
+     "12/regressao_logistica": 15262,
+     "12/knn_k1": 738
+    },
+    "configuracoes_do_igualado": {
+     "12/regressao_logistica": 16000
+    },
+    "rodadas": 16000,
+    "rodadas_com_personalizado_reduzido": 0
+   },
+   "exercicio_nas_replicas": {
+    "configuracoes_escolhidas": {
+     "12/regressao_logistica": 15341,
+     "12/knn_k1": 659
+    },
+    "configuracoes_do_igualado": {
+     "12/regressao_logistica": 128000
+    },
+    "rodadas": 128000,
+    "rodadas_com_personalizado_reduzido": 0
+   },
+   "convergencia_da_regressao_logistica": {
+    "piloto": {
+     "ajustes": 623262,
+     "ajustes_sem_convergir": 0,
+     "estudos_com_aviso": 0,
+     "avisos": []
+    },
+    "replicas": {
+     "ajustes": 4207341,
+     "ajustes_sem_convergir": 0,
+     "estudos_com_aviso": 0,
+     "avisos": []
+    }
+   },
+   "taxa": 0.019,
+   "wilson95": [
+    0.013873784918301425,
+    0.025970414566263898
+   ],
+   "segundos_piloto": 53266.270256996155,
+   "segundos_replicas": 61563.57296180725,
+   "segundos_por_estudo_do_piloto": 26.63313512849808,
+   "segundos_por_replica": 30.781786480903627,
+   "reprova": false
+  },
+  {
+   "mundo": "nulo_exato",
+   "N": 12,
+   "indice_da_celula": 3,
+   "replicas": 2000,
+   "piloto": 2000,
+   "ganho_verdadeiro_estimado": -0.021962644675925916,
+   "rejeicoes_a_4pct": 26,
+   "degenerados_sem_veredito": 0,
+   "exercicio_no_piloto": {
+    "configuracoes_escolhidas": {
+     "12/regressao_logistica": 22839,
+     "12/knn_k1": 1161
+    },
+    "configuracoes_do_igualado": {
+     "12/regressao_logistica": 24000
+    },
+    "rodadas": 24000,
+    "rodadas_com_personalizado_reduzido": 0
+   },
+   "exercicio_nas_replicas": {
+    "configuracoes_escolhidas": {
+     "12/knn_k1": 1098,
+     "12/regressao_logistica": 22902
+    },
+    "configuracoes_do_igualado": {
+     "12/regressao_logistica": 288000
+    },
+    "rodadas": 288000,
+    "rodadas_com_personalizado_reduzido": 0
+   },
+   "convergencia_da_regressao_logistica": {
+    "piloto": {
+     "ajustes": 1126839,
+     "ajustes_sem_convergir": 0,
+     "estudos_com_aviso": 0,
+     "avisos": []
+    },
+    "replicas": {
+     "ajustes": 11686902,
+     "ajustes_sem_convergir": 0,
+     "estudos_com_aviso": 0,
+     "avisos": []
+    }
+   },
+   "taxa": 0.013,
+   "wilson95": [
+    0.008886895534737305,
+    0.01898030851720305
+   ],
+   "segundos_piloto": 65062.0324485302,
+   "segundos_replicas": 180306.77348017693,
+   "segundos_por_estudo_do_piloto": 32.5310162242651,
+   "segundos_por_replica": 90.15338674008846,
+   "reprova": false
+  },
+  {
+   "mundo": "nulo_heterogeneo",
+   "N": 3,
+   "indice_da_celula": 4,
+   "replicas": 2000,
+   "piloto": 2000,
+   "ganho_verdadeiro_estimado": -0.01803425925925925,
+   "rejeicoes_a_4pct": 0,
+   "degenerados_sem_veredito": 3,
+   "exercicio_no_piloto": {
+    "configuracoes_escolhidas": {
+     "12/regressao_logistica": 5190,
+     "12/knn_k1": 810
+    },
+    "configuracoes_do_igualado": {
+     "12/regressao_logistica": 5883,
+     "12/knn_k1": 117
+    },
+    "rodadas": 6000,
+    "rodadas_com_personalizado_reduzido": 0
+   },
+   "exercicio_nas_replicas": {
+    "configuracoes_escolhidas": {
+     "12/regressao_logistica": 5168,
+     "12/knn_k1": 832
+    },
+    "configuracoes_do_igualado": {
+     "12/regressao_logistica": 5849,
+     "12/knn_k1": 12151
+    },
+    "rodadas": 18000,
+    "rodadas_com_personalizado_reduzido": 0
+   },
+   "convergencia_da_regressao_logistica": {
+    "piloto": {
+     "ajustes": 170850,
+     "ajustes_sem_convergir": 0,
+     "estudos_com_aviso": 0,
+     "avisos": []
+    },
+    "replicas": {
+     "ajustes": 170148,
+     "ajustes_sem_convergir": 0,
+     "estudos_com_aviso": 0,
+     "avisos": []
+    }
+   },
+   "taxa": 0.0,
+   "wilson95": [
+    1.0842021724855044e-19,
+    0.001917047281252934
+   ],
+   "segundos_piloto": 1871.427009344101,
+   "segundos_replicas": 4248.956893444061,
+   "segundos_por_estudo_do_piloto": 0.9357135046720505,
+   "segundos_por_replica": 2.124478446722031,
+   "reprova": false
+  },
+  {
+   "mundo": "nulo_heterogeneo",
+   "N": 5,
+   "indice_da_celula": 5,
+   "replicas": 2000,
+   "piloto": 2000,
+   "ganho_verdadeiro_estimado": -0.026201805555555544,
+   "rejeicoes_a_4pct": 15,
+   "degenerados_sem_veredito": 0,
+   "exercicio_no_piloto": {
+    "configuracoes_escolhidas": {
+     "12/regressao_logistica": 8603,
+     "12/knn_k1": 1397
+    },
+    "configuracoes_do_igualado": {
+     "12/regressao_logistica": 9358,
+     "12/knn_k1": 642
+    },
+    "rodadas": 10000,
+    "rodadas_com_personalizado_reduzido": 0
+   },
+   "exercicio_nas_replicas": {
+    "configuracoes_escolhidas": {
+     "12/regressao_logistica": 8565,
+     "12/knn_k1": 1435
+    },
+    "configuracoes_do_igualado": {
+     "12/regressao_logistica": 47159,
+     "12/knn_k1": 2841
+    },
+    "rodadas": 50000,
+    "rodadas_com_personalizado_reduzido": 0
+   },
+   "convergencia_da_regressao_logistica": {
+    "piloto": {
+     "ajustes": 315763,
+     "ajustes_sem_convergir": 0,
+     "estudos_com_aviso": 0,
+     "avisos": []
+    },
+    "replicas": {
+     "ajustes": 1311745,
+     "ajustes_sem_convergir": 0,
+     "estudos_com_aviso": 0,
+     "avisos": []
+    }
+   },
+   "taxa": 0.0075,
+   "wilson95": [
+    0.004550377435809225,
+    0.012337914136224913
+   ],
+   "segundos_piloto": 3036.002567768097,
+   "segundos_replicas": 21013.265963554382,
+   "segundos_por_estudo_do_piloto": 1.5180012838840484,
+   "segundos_por_replica": 10.50663298177719,
+   "reprova": false
+  },
+  {
+   "mundo": "nulo_heterogeneo",
+   "N": 8,
+   "indice_da_celula": 6,
+   "replicas": 2000,
+   "piloto": 2000,
+   "ganho_verdadeiro_estimado": -0.026737196180555547,
+   "rejeicoes_a_4pct": 17,
+   "degenerados_sem_veredito": 0,
+   "exercicio_no_piloto": {
+    "configuracoes_escolhidas": {
+     "12/regressao_logistica": 13660,
+     "12/knn_k1": 2340
+    },
+    "configuracoes_do_igualado": {
+     "12/regressao_logistica": 15202,
+     "12/knn_k1": 798
+    },
+    "rodadas": 16000,
+    "rodadas_com_personalizado_reduzido": 0
+   },
+   "exercicio_nas_replicas": {
+    "configuracoes_escolhidas": {
+     "12/regressao_logistica": 13712,
+     "12/knn_k1": 2288
+    },
+    "configuracoes_do_igualado": {
+     "12/regressao_logistica": 120740,
+     "12/knn_k1": 7260
+    },
+    "rodadas": 128000,
+    "rodadas_com_personalizado_reduzido": 0
+   },
+   "convergencia_da_regressao_logistica": {
+    "piloto": {
+     "ajustes": 605700,
+     "ajustes_sem_convergir": 0,
+     "estudos_com_aviso": 0,
+     "avisos": []
+    },
+    "replicas": {
+     "ajustes": 4060512,
+     "ajustes_sem_convergir": 0,
+     "estudos_com_aviso": 0,
+     "avisos": []
+    }
+   },
+   "taxa": 0.0085,
+   "wilson95": [
+    0.005313767739685552,
+    0.013570689737786079
+   ],
+   "segundos_piloto": 53994.79069185257,
+   "segundos_replicas": 60887.193022966385,
+   "segundos_por_estudo_do_piloto": 26.997395345926286,
+   "segundos_por_replica": 30.443596511483193,
+   "reprova": false
+  },
+  {
+   "mundo": "nulo_heterogeneo",
+   "N": 12,
+   "indice_da_celula": 7,
+   "replicas": 2000,
+   "piloto": 2000,
+   "ganho_verdadeiro_estimado": -0.02755202546296296,
+   "rejeicoes_a_4pct": 11,
+   "degenerados_sem_veredito": 0,
+   "exercicio_no_piloto": {
+    "configuracoes_escolhidas": {
+     "12/regressao_logistica": 20583,
+     "12/knn_k1": 3417
+    },
+    "configuracoes_do_igualado": {
+     "12/regressao_logistica": 23538,
+     "12/knn_k1": 462
+    },
+    "rodadas": 24000,
+    "rodadas_com_personalizado_reduzido": 0
+   },
+   "exercicio_nas_replicas": {
+    "configuracoes_escolhidas": {
+     "12/regressao_logistica": 20534,
+     "12/knn_k1": 3466
+    },
+    "configuracoes_do_igualado": {
+     "12/regressao_logistica": 280289,
+     "12/knn_k1": 7711
+    },
+    "rodadas": 288000,
+    "rodadas_com_personalizado_reduzido": 0
+   },
+   "convergencia_da_regressao_logistica": {
+    "piloto": {
+     "ajustes": 1115343,
+     "ajustes_sem_convergir": 0,
+     "estudos_com_aviso": 0,
+     "avisos": []
+    },
+    "replicas": {
+     "ajustes": 11530314,
+     "ajustes_sem_convergir": 0,
+     "estudos_com_aviso": 0,
+     "avisos": []
+    }
+   },
+   "taxa": 0.0055,
+   "wilson95": [
+    0.003073897009543817,
+    0.009822062751615332
+   ],
+   "segundos_piloto": 65038.716297626495,
+   "segundos_replicas": 179658.2345457077,
+   "segundos_por_estudo_do_piloto": 32.51935814881325,
+   "segundos_por_replica": 89.82911727285385,
+   "reprova": false
+  },
+  {
+   "mundo": "entre_baixa",
+   "N": 3,
+   "indice_da_celula": 8,
+   "replicas": 2000,
+   "piloto": 2000,
+   "ganho_verdadeiro_estimado": 0.048158217592592624,
+   "rejeicoes_a_4pct": 4,
+   "degenerados_sem_veredito": 3,
+   "exercicio_no_piloto": {
+    "configuracoes_escolhidas": {
+     "12/regressao_logistica": 5209,
+     "12/knn_k1": 791
+    },
+    "configuracoes_do_igualado": {
+     "12/regressao_logistica": 5836,
+     "12/knn_k1": 164
+    },
+    "rodadas": 6000,
+    "rodadas_com_personalizado_reduzido": 0
+   },
+   "exercicio_nas_replicas": {
+    "configuracoes_escolhidas": {
+     "12/regressao_logistica": 5115,
+     "12/knn_k1": 885
+    },
+    "configuracoes_do_igualado": {
+     "12/regressao_logistica": 5824,
+     "12/knn_k1": 12176
+    },
+    "rodadas": 18000,
+    "rodadas_com_personalizado_reduzido": 0
+   },
+   "convergencia_da_regressao_logistica": {
+    "piloto": {
+     "ajustes": 169929,
+     "ajustes_sem_convergir": 0,
+     "estudos_com_aviso": 0,
+     "avisos": []
+    },
+    "replicas": {
+     "ajustes": 169595,
+     "ajustes_sem_convergir": 0,
+     "estudos_com_aviso": 0,
+     "avisos": []
+    }
+   },
+   "taxa": 0.002,
+   "wilson95": [
+    0.0007780273070510575,
+    0.005131351785076866
+   ],
+   "segundos_piloto": 1674.89551115036,
+   "segundos_replicas": 4335.346942186356,
+   "segundos_por_estudo_do_piloto": 0.83744775557518,
+   "segundos_por_replica": 2.167673471093178,
+   "reprova": false
+  },
+  {
+   "mundo": "entre_baixa",
+   "N": 5,
+   "indice_da_celula": 9,
+   "replicas": 2000,
+   "piloto": 2000,
+   "ganho_verdadeiro_estimado": 0.029465277777777802,
+   "rejeicoes_a_4pct": 7,
+   "degenerados_sem_veredito": 0,
+   "exercicio_no_piloto": {
+    "configuracoes_escolhidas": {
+     "12/regressao_logistica": 8603,
+     "12/knn_k1": 1397
+    },
+    "configuracoes_do_igualado": {
+     "12/regressao_logistica": 9954,
+     "12/knn_k1": 46
+    },
+    "rodadas": 10000,
+    "rodadas_com_personalizado_reduzido": 0
+   },
+   "exercicio_nas_replicas": {
+    "configuracoes_escolhidas": {
+     "12/regressao_logistica": 8701,
+     "12/knn_k1": 1299
+    },
+    "configuracoes_do_igualado": {
+     "12/regressao_logistica": 49395,
+     "12/knn_k1": 605
+    },
+    "rodadas": 50000,
+    "rodadas_com_personalizado_reduzido": 0
+   },
+   "convergencia_da_regressao_logistica": {
+    "piloto": {
+     "ajustes": 327683,
+     "ajustes_sem_convergir": 0,
+     "estudos_com_aviso": 0,
+     "avisos": []
+    },
+    "replicas": {
+     "ajustes": 1356601,
+     "ajustes_sem_convergir": 0,
+     "estudos_com_aviso": 0,
+     "avisos": []
+    }
+   },
+   "taxa": 0.0035,
+   "wilson95": [
+    0.0016964316970424177,
+    0.007207196253241745
+   ],
+   "segundos_piloto": 5468.789582252502,
+   "segundos_replicas": 18283.38800406456,
+   "segundos_por_estudo_do_piloto": 2.734394791126251,
+   "segundos_por_replica": 9.14169400203228,
+   "reprova": false
+  },
+  {
+   "mundo": "entre_baixa",
+   "N": 8,
+   "indice_da_celula": 10,
+   "replicas": 2000,
+   "piloto": 2000,
+   "ganho_verdadeiro_estimado": 0.02706848958333336,
+   "rejeicoes_a_4pct": 14,
+   "degenerados_sem_veredito": 0,
+   "exercicio_no_piloto": {
+    "configuracoes_escolhidas": {
+     "12/regressao_logistica": 13794,
+     "12/knn_k1": 2206
+    },
+    "configuracoes_do_igualado": {
+     "12/regressao_logistica": 15990,
+     "12/knn_k1": 10
+    },
+    "rodadas": 16000,
+    "rodadas_com_personalizado_reduzido": 0
+   },
+   "exercicio_nas_replicas": {
+    "configuracoes_escolhidas": {
+     "12/regressao_logistica": 13742,
+     "12/knn_k1": 2258
+    },
+    "configuracoes_do_igualado": {
+     "12/regressao_logistica": 127869,
+     "12/knn_k1": 131
+    },
+    "rodadas": 128000,
+    "rodadas_com_personalizado_reduzido": 0
+   },
+   "convergencia_da_regressao_logistica": {
+    "piloto": {
+     "ajustes": 621594,
+     "ajustes_sem_convergir": 0,
+     "estudos_com_aviso": 0,
+     "avisos": []
+    },
+    "replicas": {
+     "ajustes": 4203122,
+     "ajustes_sem_convergir": 0,
+     "estudos_com_aviso": 0,
+     "avisos": []
+    }
+   },
+   "taxa": 0.007,
+   "wilson95": [
+    0.0041743460559210965,
+    0.011715862563394297
+   ],
+   "segundos_piloto": 53392.29271006584,
+   "segundos_replicas": 62021.10183310509,
+   "segundos_por_estudo_do_piloto": 26.69614635503292,
+   "segundos_por_replica": 31.010550916552543,
+   "reprova": false
+  },
+  {
+   "mundo": "entre_baixa",
+   "N": 12,
+   "indice_da_celula": 11,
+   "replicas": 2000,
+   "piloto": 2000,
+   "ganho_verdadeiro_estimado": 0.02593504050925928,
+   "rejeicoes_a_4pct": 15,
+   "degenerados_sem_veredito": 0,
+   "exercicio_no_piloto": {
+    "configuracoes_escolhidas": {
+     "12/regressao_logistica": 20677,
+     "12/knn_k1": 3323
+    },
+    "configuracoes_do_igualado": {
+     "12/regressao_logistica": 24000
+    },
+    "rodadas": 24000,
+    "rodadas_com_personalizado_reduzido": 0
+   },
+   "exercicio_nas_replicas": {
+    "configuracoes_escolhidas": {
+     "12/regressao_logistica": 20610,
+     "12/knn_k1": 3390
+    },
+    "configuracoes_do_igualado": {
+     "12/regressao_logistica": 287982,
+     "12/knn_k1": 18
+    },
+    "rodadas": 288000,
+    "rodadas_com_personalizado_reduzido": 0
+   },
+   "convergencia_da_regressao_logistica": {
+    "piloto": {
+     "ajustes": 1124677,
+     "ajustes_sem_convergir": 0,
+     "estudos_com_aviso": 0,
+     "avisos": []
+    },
+    "replicas": {
+     "ajustes": 11684250,
+     "ajustes_sem_convergir": 0,
+     "estudos_com_aviso": 0,
+     "avisos": []
+    }
+   },
+   "taxa": 0.0075,
+   "wilson95": [
+    0.004550377435809225,
+    0.012337914136224913
+   ],
+   "segundos_piloto": 65227.80179095268,
+   "segundos_replicas": 180340.47516727448,
+   "segundos_por_estudo_do_piloto": 32.61390089547634,
+   "segundos_por_replica": 90.17023758363723,
+   "reprova": false
+  },
+  {
+   "mundo": "entre_media",
+   "N": 3,
+   "indice_da_celula": 12,
+   "replicas": 2000,
+   "piloto": 2000,
+   "ganho_verdadeiro_estimado": 0.1090203703703704,
+   "rejeicoes_a_4pct": 6,
+   "degenerados_sem_veredito": 2,
+   "exercicio_no_piloto": {
+    "configuracoes_escolhidas": {
+     "12/regressao_logistica": 4726,
+     "12/knn_k1": 1274
+    },
+    "configuracoes_do_igualado": {
+     "12/knn_k1": 298,
+     "12/regressao_logistica": 5702
+    },
+    "rodadas": 6000,
+    "rodadas_com_personalizado_reduzido": 0
+   },
+   "exercicio_nas_replicas": {
+    "configuracoes_escolhidas": {
+     "12/regressao_logistica": 4663,
+     "12/knn_k1": 1337
+    },
+    "configuracoes_do_igualado": {
+     "12/regressao_logistica": 5691,
+     "12/knn_k1": 12309
+    },
+    "rodadas": 18000,
+    "rodadas_com_personalizado_reduzido": 0
+   },
+   "convergencia_da_regressao_logistica": {
+    "piloto": {
+     "ajustes": 166766,
+     "ajustes_sem_convergir": 0,
+     "estudos_com_aviso": 0,
+     "avisos": []
+    },
+    "replicas": {
+     "ajustes": 166483,
+     "ajustes_sem_convergir": 0,
+     "estudos_com_aviso": 0,
+     "avisos": []
+    }
+   },
+   "taxa": 0.003,
+   "wilson95": [
+    0.0013756299236301083,
+    0.006529915073935308
+   ],
+   "segundos_piloto": 1701.5683705806732,
+   "segundos_replicas": 4309.644193649292,
+   "segundos_por_estudo_do_piloto": 0.8507841852903366,
+   "segundos_por_replica": 2.154822096824646,
+   "reprova": false
+  },
+  {
+   "mundo": "entre_media",
+   "N": 5,
+   "indice_da_celula": 13,
+   "replicas": 2000,
+   "piloto": 2000,
+   "ganho_verdadeiro_estimado": 0.08021111111111114,
+   "rejeicoes_a_4pct": 11,
+   "degenerados_sem_veredito": 0,
+   "exercicio_no_piloto": {
+    "configuracoes_escolhidas": {
+     "12/regressao_logistica": 7816,
+     "12/knn_k1": 2184
+    },
+    "configuracoes_do_igualado": {
+     "12/regressao_logistica": 9959,
+     "12/knn_k1": 41
+    },
+    "rodadas": 10000,
+    "rodadas_com_personalizado_reduzido": 0
+   },
+   "exercicio_nas_replicas": {
+    "configuracoes_escolhidas": {
+     "12/regressao_logistica": 7824,
+     "12/knn_k1": 2176
+    },
+    "configuracoes_do_igualado": {
+     "12/regressao_logistica": 49601,
+     "12/knn_k1": 399
+    },
+    "rodadas": 50000,
+    "rodadas_com_personalizado_reduzido": 0
+   },
+   "convergencia_da_regressao_logistica": {
+    "piloto": {
+     "ajustes": 326996,
+     "ajustes_sem_convergir": 0,
+     "estudos_com_aviso": 0,
+     "avisos": []
+    },
+    "replicas": {
+     "ajustes": 1359844,
+     "ajustes_sem_convergir": 0,
+     "estudos_com_aviso": 0,
+     "avisos": []
+    }
+   },
+   "taxa": 0.0055,
+   "wilson95": [
+    0.003073897009543817,
+    0.009822062751615332
+   ],
+   "segundos_piloto": 5464.91189289093,
+   "segundos_replicas": 18279.909244775772,
+   "segundos_por_estudo_do_piloto": 2.732455946445465,
+   "segundos_por_replica": 9.139954622387886,
+   "reprova": false
+  },
+  {
+   "mundo": "entre_media",
+   "N": 8,
+   "indice_da_celula": 14,
+   "replicas": 2000,
+   "piloto": 2000,
+   "ganho_verdadeiro_estimado": 0.07368020833333336,
+   "rejeicoes_a_4pct": 14,
+   "degenerados_sem_veredito": 0,
+   "exercicio_no_piloto": {
+    "configuracoes_escolhidas": {
+     "12/regressao_logistica": 12545,
+     "12/knn_k1": 3455
+    },
+    "configuracoes_do_igualado": {
+     "12/regressao_logistica": 15994,
+     "12/knn_k1": 6
+    },
+    "rodadas": 16000,
+    "rodadas_com_personalizado_reduzido": 0
+   },
+   "exercicio_nas_replicas": {
+    "configuracoes_escolhidas": {
+     "12/regressao_logistica": 12497,
+     "12/knn_k1": 3503
+    },
+    "configuracoes_do_igualado": {
+     "12/regressao_logistica": 127932,
+     "12/knn_k1": 68
+    },
+    "rodadas": 128000,
+    "rodadas_com_personalizado_reduzido": 0
+   },
+   "convergencia_da_regressao_logistica": {
+    "piloto": {
+     "ajustes": 620425,
+     "ajustes_sem_convergir": 0,
+     "estudos_com_aviso": 0,
+     "avisos": []
+    },
+    "replicas": {
+     "ajustes": 4203137,
+     "ajustes_sem_convergir": 0,
+     "estudos_com_aviso": 0,
+     "avisos": []
+    }
+   },
+   "taxa": 0.007,
+   "wilson95": [
+    0.0041743460559210965,
+    0.011715862563394297
+   ],
+   "segundos_piloto": 53529.11760187149,
+   "segundos_replicas": 61007.69022631645,
+   "segundos_por_estudo_do_piloto": 26.764558800935745,
+   "segundos_por_replica": 30.503845113158228,
+   "reprova": false
+  },
+  {
+   "mundo": "entre_media",
+   "N": 12,
+   "indice_da_celula": 15,
+   "replicas": 2000,
+   "piloto": 2000,
+   "ganho_verdadeiro_estimado": 0.07266611689814817,
+   "rejeicoes_a_4pct": 12,
+   "degenerados_sem_veredito": 0,
+   "exercicio_no_piloto": {
+    "configuracoes_escolhidas": {
+     "12/regressao_logistica": 18750,
+     "12/knn_k1": 5250
+    },
+    "configuracoes_do_igualado": {
+     "12/regressao_logistica": 24000
+    },
+    "rodadas": 24000,
+    "rodadas_com_personalizado_reduzido": 0
+   },
+   "exercicio_nas_replicas": {
+    "configuracoes_escolhidas": {
+     "12/regressao_logistica": 18822,
+     "12/knn_k1": 5178
+    },
+    "configuracoes_do_igualado": {
+     "12/regressao_logistica": 287998,
+     "12/knn_k1": 2
+    },
+    "rodadas": 288000,
+    "rodadas_com_personalizado_reduzido": 0
+   },
+   "convergencia_da_regressao_logistica": {
+    "piloto": {
+     "ajustes": 1122750,
+     "ajustes_sem_convergir": 0,
+     "estudos_com_aviso": 0,
+     "avisos": []
+    },
+    "replicas": {
+     "ajustes": 11682782,
+     "ajustes_sem_convergir": 0,
+     "estudos_com_aviso": 0,
+     "avisos": []
+    }
+   },
+   "taxa": 0.006,
+   "wilson95": [
+    0.003435594376936234,
+    0.010458448336941664
+   ],
+   "segundos_piloto": 65089.759424209595,
+   "segundos_replicas": 180359.71028971672,
+   "segundos_por_estudo_do_piloto": 32.544879712104795,
+   "segundos_por_replica": 90.17985514485837,
+   "reprova": false
+  },
+  {
+   "mundo": "entre_alta",
+   "N": 3,
+   "indice_da_celula": 16,
+   "replicas": 2000,
+   "piloto": 2000,
+   "ganho_verdadeiro_estimado": 0.39635740740740744,
+   "rejeicoes_a_4pct": 36,
+   "degenerados_sem_veredito": 2,
+   "exercicio_no_piloto": {
+    "configuracoes_escolhidas": {
+     "12/regressao_logistica": 3782,
+     "12/knn_k1": 2218
+    },
+    "configuracoes_do_igualado": {
+     "12/knn_k1": 945,
+     "12/regressao_logistica": 5055
+    },
+    "rodadas": 6000,
+    "rodadas_com_personalizado_reduzido": 0
+   },
+   "exercicio_nas_replicas": {
+    "configuracoes_escolhidas": {
+     "12/regressao_logistica": 3745,
+     "12/knn_k1": 2255
+    },
+    "configuracoes_do_igualado": {
+     "12/knn_k1": 12927,
+     "12/regressao_logistica": 5073
+    },
+    "rodadas": 18000,
+    "rodadas_com_personalizado_reduzido": 0
+   },
+   "convergencia_da_regressao_logistica": {
+    "piloto": {
+     "ajustes": 152882,
+     "ajustes_sem_convergir": 0,
+     "estudos_com_aviso": 0,
+     "avisos": []
+    },
+    "replicas": {
+     "ajustes": 153205,
+     "ajustes_sem_convergir": 0,
+     "estudos_com_aviso": 0,
+     "avisos": []
+    }
+   },
+   "taxa": 0.018,
+   "wilson95": [
+    0.01302999144428223,
+    0.024818042134845595
+   ],
+   "segundos_piloto": 1729.5552361011505,
+   "segundos_replicas": 4286.529774188995,
+   "segundos_por_estudo_do_piloto": 0.8647776180505753,
+   "segundos_por_replica": 2.1432648870944977,
+   "reprova": false
+  },
+  {
+   "mundo": "entre_alta",
+   "N": 5,
+   "indice_da_celula": 17,
+   "replicas": 2000,
+   "piloto": 2000,
+   "ganho_verdadeiro_estimado": 0.31505819444444444,
+   "rejeicoes_a_4pct": 27,
+   "degenerados_sem_veredito": 0,
+   "exercicio_no_piloto": {
+    "configuracoes_escolhidas": {
+     "12/knn_k1": 3758,
+     "12/regressao_logistica": 6242
+    },
+    "configuracoes_do_igualado": {
+     "12/regressao_logistica": 9933,
+     "12/knn_k1": 67
+    },
+    "rodadas": 10000,
+    "rodadas_com_personalizado_reduzido": 0
+   },
+   "exercicio_nas_replicas": {
+    "configuracoes_escolhidas": {
+     "12/regressao_logistica": 6300,
+     "12/knn_k1": 3700
+    },
+    "configuracoes_do_igualado": {
+     "12/regressao_logistica": 48970,
+     "12/knn_k1": 1030
+    },
+    "rodadas": 50000,
+    "rodadas_com_personalizado_reduzido": 0
+   },
+   "convergencia_da_regressao_logistica": {
+    "piloto": {
+     "ajustes": 324902,
+     "ajustes_sem_convergir": 0,
+     "estudos_com_aviso": 0,
+     "avisos": []
+    },
+    "replicas": {
+     "ajustes": 1345700,
+     "ajustes_sem_convergir": 0,
+     "estudos_com_aviso": 0,
+     "avisos": []
+    }
+   },
+   "taxa": 0.0135,
+   "wilson95": [
+    0.009294493997659236,
+    0.019570793006999862
+   ],
+   "segundos_piloto": 3343.1834304332733,
+   "segundos_replicas": 14818.83706665039,
+   "segundos_por_estudo_do_piloto": 1.6715917152166366,
+   "segundos_por_replica": 7.409418533325195,
+   "reprova": false
+  },
+  {
+   "mundo": "entre_alta",
+   "N": 8,
+   "indice_da_celula": 18,
+   "replicas": 2000,
+   "piloto": 2000,
+   "ganho_verdadeiro_estimado": 0.29760065104166666,
+   "rejeicoes_a_4pct": 40,
+   "degenerados_sem_veredito": 0,
+   "exercicio_no_piloto": {
+    "configuracoes_escolhidas": {
+     "12/knn_k1": 6007,
+     "12/regressao_logistica": 9993
+    },
+    "configuracoes_do_igualado": {
+     "12/regressao_logistica": 15997,
+     "12/knn_k1": 3
+    },
+    "rodadas": 16000,
+    "rodadas_com_personalizado_reduzido": 0
+   },
+   "exercicio_nas_replicas": {
+    "configuracoes_escolhidas": {
+     "12/knn_k1": 6177,
+     "12/regressao_logistica": 9823
+    },
+    "configuracoes_do_igualado": {
+     "12/regressao_logistica": 127944,
+     "12/knn_k1": 56
+    },
+    "rodadas": 128000,
+    "rodadas_com_personalizado_reduzido": 0
+   },
+   "convergencia_da_regressao_logistica": {
+    "piloto": {
+     "ajustes": 617933,
+     "ajustes_sem_convergir": 0,
+     "estudos_com_aviso": 0,
+     "avisos": []
+    },
+    "replicas": {
+     "ajustes": 4200703,
+     "ajustes_sem_convergir": 0,
+     "estudos_com_aviso": 0,
+     "avisos": []
+    }
+   },
+   "taxa": 0.02,
+   "wilson95": [
+    0.014721726201265444,
+    0.027118639188737373
+   ],
+   "segundos_piloto": 6969.150780200958,
+   "segundos_replicas": 65326.00432252884,
+   "segundos_por_estudo_do_piloto": 3.484575390100479,
+   "segundos_por_replica": 32.66300216126442,
+   "reprova": false
+  },
+  {
+   "mundo": "entre_alta",
+   "N": 12,
+   "indice_da_celula": 19,
+   "replicas": 2000,
+   "piloto": 2000,
+   "ganho_verdadeiro_estimado": 0.2902465277777778,
+   "rejeicoes_a_4pct": 27,
+   "degenerados_sem_veredito": 0,
+   "exercicio_no_piloto": {
+    "configuracoes_escolhidas": {
+     "12/knn_k1": 9027,
+     "12/regressao_logistica": 14973
+    },
+    "configuracoes_do_igualado": {
+     "12/regressao_logistica": 24000
+    },
+    "rodadas": 24000,
+    "rodadas_com_personalizado_reduzido": 0
+   },
+   "exercicio_nas_replicas": {
+    "configuracoes_escolhidas": {
+     "12/knn_k1": 9017,
+     "12/regressao_logistica": 14983
+    },
+    "configuracoes_do_igualado": {
+     "12/regressao_logistica": 287999,
+     "12/knn_k1": 1
+    },
+    "rodadas": 288000,
+    "rodadas_com_personalizado_reduzido": 0
+   },
+   "convergencia_da_regressao_logistica": {
+    "piloto": {
+     "ajustes": 1118973,
+     "ajustes_sem_convergir": 0,
+     "estudos_com_aviso": 0,
+     "avisos": []
+    },
+    "replicas": {
+     "ajustes": 11678963,
+     "ajustes_sem_convergir": 0,
+     "estudos_com_aviso": 0,
+     "avisos": []
+    }
+   },
+   "taxa": 0.0135,
+   "wilson95": [
+    0.009294493997659236,
+    0.019570793006999862
+   ],
+   "segundos_piloto": 65077.45966529846,
+   "segundos_replicas": 179283.4417564869,
+   "segundos_por_estudo_do_piloto": 32.53872983264923,
+   "segundos_por_replica": 89.64172087824345,
+   "reprova": false
+  },
+  {
+   "mundo": "pior_caso",
+   "N": 3,
+   "indice_da_celula": 20,
+   "replicas": 2000,
+   "piloto": 2000,
+   "ganho_verdadeiro_estimado": 0.21056944444444445,
+   "rejeicoes_a_4pct": 10,
+   "degenerados_sem_veredito": 1,
+   "exercicio_no_piloto": {
+    "configuracoes_escolhidas": {
+     "12/knn_k1": 1752,
+     "12/regressao_logistica": 4248
+    },
+    "configuracoes_do_igualado": {
+     "12/regressao_logistica": 5213,
+     "12/knn_k1": 787
+    },
+    "rodadas": 6000,
+    "rodadas_com_personalizado_reduzido": 0
+   },
+   "exercicio_nas_replicas": {
+    "configuracoes_escolhidas": {
+     "12/regressao_logistica": 4173,
+     "12/knn_k1": 1827
+    },
+    "configuracoes_do_igualado": {
+     "12/regressao_logistica": 5207,
+     "12/knn_k1": 12793
+    },
+    "rodadas": 18000,
+    "rodadas_com_personalizado_reduzido": 0
+   },
+   "convergencia_da_regressao_logistica": {
+    "piloto": {
+     "ajustes": 156508,
+     "ajustes_sem_convergir": 0,
+     "estudos_com_aviso": 0,
+     "avisos": []
+    },
+    "replicas": {
+     "ajustes": 156313,
+     "ajustes_sem_convergir": 0,
+     "estudos_com_aviso": 0,
+     "avisos": []
+    }
+   },
+   "taxa": 0.005,
+   "wilson95": [
+    0.0027181808584985597,
+    0.009179695949941846
+   ],
+   "segundos_piloto": 1702.4442389011383,
+   "segundos_replicas": 4258.69771528244,
+   "segundos_por_estudo_do_piloto": 0.8512221194505691,
+   "segundos_por_replica": 2.12934885764122,
+   "reprova": false
+  },
+  {
+   "mundo": "pior_caso",
+   "N": 5,
+   "indice_da_celula": 21,
+   "replicas": 2000,
+   "piloto": 2000,
+   "ganho_verdadeiro_estimado": 0.15745201388888888,
+   "rejeicoes_a_4pct": 7,
+   "degenerados_sem_veredito": 0,
+   "exercicio_no_piloto": {
+    "configuracoes_escolhidas": {
+     "12/regressao_logistica": 6993,
+     "12/knn_k1": 3007
+    },
+    "configuracoes_do_igualado": {
+     "12/regressao_logistica": 9490,
+     "12/knn_k1": 510
+    },
+    "rodadas": 10000,
+    "rodadas_com_personalizado_reduzido": 0
+   },
+   "exercicio_nas_replicas": {
+    "configuracoes_escolhidas": {
+     "12/regressao_logistica": 7029,
+     "12/knn_k1": 2971
+    },
+    "configuracoes_do_igualado": {
+     "12/regressao_logistica": 46601,
+     "12/knn_k1": 3399
+    },
+    "rodadas": 50000,
+    "rodadas_com_personalizado_reduzido": 0
+   },
+   "convergencia_da_regressao_logistica": {
+    "piloto": {
+     "ajustes": 316793,
+     "ajustes_sem_convergir": 0,
+     "estudos_com_aviso": 0,
+     "avisos": []
+    },
+    "replicas": {
+     "ajustes": 1299049,
+     "ajustes_sem_convergir": 0,
+     "estudos_com_aviso": 0,
+     "avisos": []
+    }
+   },
+   "taxa": 0.0035,
+   "wilson95": [
+    0.0016964316970424177,
+    0.007207196253241745
+   ],
+   "segundos_piloto": 3370.392557859421,
+   "segundos_replicas": 15033.744362831116,
+   "segundos_por_estudo_do_piloto": 1.6851962789297104,
+   "segundos_por_replica": 7.5168721814155575,
+   "reprova": false
+  },
+  {
+   "mundo": "pior_caso",
+   "N": 8,
+   "indice_da_celula": 22,
+   "replicas": 2000,
+   "piloto": 2000,
+   "ganho_verdadeiro_estimado": 0.14657578125,
+   "rejeicoes_a_4pct": 6,
+   "degenerados_sem_veredito": 0,
+   "exercicio_no_piloto": {
+    "configuracoes_escolhidas": {
+     "12/regressao_logistica": 11234,
+     "12/knn_k1": 4766
+    },
+    "configuracoes_do_igualado": {
+     "12/regressao_logistica": 15759,
+     "12/knn_k1": 241
+    },
+    "rodadas": 16000,
+    "rodadas_com_personalizado_reduzido": 0
+   },
+   "exercicio_nas_replicas": {
+    "configuracoes_escolhidas": {
+     "12/knn_k1": 4750,
+     "12/regressao_logistica": 11250
+    },
+    "configuracoes_do_igualado": {
+     "12/regressao_logistica": 125631,
+     "12/knn_k1": 2369
+    },
+    "rodadas": 128000,
+    "rodadas_com_personalizado_reduzido": 0
+   },
+   "convergencia_da_regressao_logistica": {
+    "piloto": {
+     "ajustes": 614414,
+     "ajustes_sem_convergir": 0,
+     "estudos_com_aviso": 0,
+     "avisos": []
+    },
+    "replicas": {
+     "ajustes": 4155870,
+     "ajustes_sem_convergir": 0,
+     "estudos_com_aviso": 0,
+     "avisos": []
+    }
+   },
+   "taxa": 0.003,
+   "wilson95": [
+    0.0013756299236301083,
+    0.006529915073935308
+   ],
+   "segundos_piloto": 6999.945904016495,
+   "segundos_replicas": 64912.48152732849,
+   "segundos_por_estudo_do_piloto": 3.4999729520082474,
+   "segundos_por_replica": 32.45624076366425,
+   "reprova": false
+  },
+  {
+   "mundo": "pior_caso",
+   "N": 12,
+   "indice_da_celula": 23,
+   "replicas": 2000,
+   "piloto": 2000,
+   "ganho_verdadeiro_estimado": 0.14404308449074074,
+   "rejeicoes_a_4pct": 2,
+   "degenerados_sem_veredito": 0,
+   "exercicio_no_piloto": {
+    "configuracoes_escolhidas": {
+     "12/regressao_logistica": 16801,
+     "12/knn_k1": 7199
+    },
+    "configuracoes_do_igualado": {
+     "12/regressao_logistica": 23922,
+     "12/knn_k1": 78
+    },
+    "rodadas": 24000,
+    "rodadas_com_personalizado_reduzido": 0
+   },
+   "exercicio_nas_replicas": {
+    "configuracoes_escolhidas": {
+     "12/regressao_logistica": 16792,
+     "12/knn_k1": 7208
+    },
+    "configuracoes_do_igualado": {
+     "12/regressao_logistica": 286742,
+     "12/knn_k1": 1258
+    },
+    "rodadas": 288000,
+    "rodadas_com_personalizado_reduzido": 0
+   },
+   "convergencia_da_regressao_logistica": {
+    "piloto": {
+     "ajustes": 1119241,
+     "ajustes_sem_convergir": 0,
+     "estudos_com_aviso": 0,
+     "avisos": []
+    },
+    "replicas": {
+     "ajustes": 11655632,
+     "ajustes_sem_convergir": 0,
+     "estudos_com_aviso": 0,
+     "avisos": []
+    }
+   },
+   "taxa": 0.001,
+   "wilson95": [
+    0.0002742789176520342,
+    0.003638934269038394
+   ],
+   "segundos_piloto": 65097.895201683044,
+   "segundos_replicas": 179234.3925769329,
+   "segundos_por_estudo_do_piloto": 32.54894760084152,
+   "segundos_por_replica": 89.61719628846646,
+   "reprova": false
+  }
+ ],
+ "sha256": {
+  "analise/estudo/__init__.py": "a61f4cf51072b70a74c714820b4c070d13bbf8126bc8fa6a62e08d52811c298d",
+  "analise/estudo/chaves.py": "5a2bc439c387f120bfa2f13d3d172c4ca346ba66007afd0376187dc1240b2381",
+  "analise/estudo/h1a.py": "a74faed6dd46cd485a40bddc7f3623007ea7f1e40a045e3213b9f2036523376b",
+  "analise/estudo/h1b.py": "ee569305c9034261e356b530cde2800896082855dce5b7b67cd0a8814bd5b2c2",
+  "analise/estudo/intervalos.py": "fbac0292bde7761891d5dc6b9ccc7be61795053bbe7aa2999a79626ed8997565",
+  "analise/estudo/leitura.py": "67302343c5d0f4b8699a75d3de165cb89eb69e65a7f56e7aa06f451297d6492d",
+  "analise/estudo/sequencia_h1.py": "0e5fe4807b011addc11864b139da4308be0c1c8585baa50c19415597ef5e73d0",
+  "scripts/verificar_regra_dois_metodos.py": "c700b2dd1ba60e58bbebde05b31a06b0a9b69da2a30a91f1f19c6da932fbcc31",
+  "simulacoes/entre_pessoas/gerador.py": "456fe46f48d7e8227eb7a5e4efefacafdf0d4eaf50d6d76ea2b9cff16d17fa76",
+  "src/__init__.py": "a12001e8dff85c5f9e8c7b57decf86736e69dc4b5449ce8f70d1495bf8194a4c",
+  "src/classifier.py": "3a613dbd50bd50d766d54d9a2157cb9fde3c3bb08f01b11980e34c1c20d07dab",
+  "src/config.py": "95efdbb593bc2fd51376038c3ebf0d438a8735fe898c224d82dbb64ff7dcfd45",
+  "src/entre_pessoas_igualado.py": "c863479246857f9d763269ad219b4e7240b9104789bd0cbb4a36b79c3e6f1e9c",
+  "src/evaluate.py": "0dd4c34464e61022155f94ec839fcf26e2ccecc7cf4ef7a047876a69c444334c",
+  "src/selecao.py": "8aedb7c18a35f721f8a0b1f32b28d5a3ebbcba412b97c2a2d0b390db7da733ad",
+  "src/transcritor.py": "da4020272ab5196ec82c7ddccc69f7288db1ec0f3e67901e397e76bcf8009972",
+  "config.yaml (caminhos lidos)": "classificadores/knn/ativo; classificadores/knn/valores_k; classificadores/regressao_logistica/C; classificadores/regressao_logistica/ativo; classificadores/regressao_logistica/max_iter; condicoes/<não vazio>; condicoes/agregacao_da_selecao_entre_pessoas; condicoes/grade_fixa/<não vazio>; condicoes/grade_fixa/ativa; condicoes/grade_fixa/criterio; condicoes/grade_fixa/minimo_de_pontos; condicoes/grade_fixa/minimo_por_frase_na_sessao; condicoes/grade_fixa/pontos; condicoes/grade_fixa/usar; embeddings/checkpoints; reprodutibilidade/seed",
+  "config.yaml (valores lidos)": "5bf65353130093e16dffc81ed087062efeb54fc4b1e4ad63a6facd30593c9de0",
+  "versões (python, numpy, scipy, scikit-learn)": "3.12.13, 2.5.2, 1.18.0, 1.9.0"
+ },
+ "python": "3.12.13",
+ "numpy": "2.5.2",
+ "juntado_de": [
+  "entre_alta_N12.json",
+  "entre_alta_N3.json",
+  "entre_alta_N5.json",
+  "entre_alta_N8.json",
+  "entre_baixa_N12.json",
+  "entre_baixa_N3.json",
+  "entre_baixa_N5.json",
+  "entre_baixa_N8.json",
+  "entre_media_N12.json",
+  "entre_media_N3.json",
+  "entre_media_N5.json",
+  "entre_media_N8.json",
+  "nulo_exato_N12.json",
+  "nulo_exato_N3.json",
+  "nulo_exato_N5.json",
+  "nulo_exato_N8.json",
+  "nulo_heterogeneo_N12.json",
+  "nulo_heterogeneo_N3.json",
+  "nulo_heterogeneo_N5.json",
+  "nulo_heterogeneo_N8.json",
+  "pior_caso_N12.json",
+  "pior_caso_N3.json",
+  "pior_caso_N5.json",
+  "pior_caso_N8.json"
+ ]
+}

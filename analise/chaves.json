@@ -42,7 +42,7 @@
   "h1b_ordem": "sempre_calculada_veredito_pelo_holm_qualquer_que_seja_a_1a",
   "h1b_sorteios_relatados": "cada_sorteio_e_a_media",
   "h1b_igualado_sorteio": "mesmos_doadores_por_sessao_permutacao_por_sorteio_e_sessao",
-  "h1b_verificacao_dos_dois_metodos": "pendente",
+  "h1b_verificacao_dos_dois_metodos": "aprovada",
   "verificacao_dois_metodos_semente": 20261120,
   "verificacao_dois_metodos_replicas": 2000,
   "verificacao_dois_metodos_piloto": 2000,
