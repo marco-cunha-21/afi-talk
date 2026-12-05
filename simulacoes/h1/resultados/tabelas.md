@@ -18,7 +18,7 @@ Falso positivo (ganho verdadeiro 0) e poder (ganho de 10 e 15 pontos) do t do pr
 | S8 S2 e S5 juntos | 8,87 (3) | 7,32 (3) | 46,39 | 42,38 | 70,65 | 66,72 |
 | S9 assimetria forte | 7,20 (5) | 5,91 (5) | 80,51 | 77,39 | 96,51 | 95,47 |
 
-Poder do t do programa a 4% pelo número de participantes, no cenário simétrico (Figura 6):
+Poder do t do programa a 4% pelo número de participantes, no cenário simétrico:
 
 | N | +10 | +15 |
 |---|---|---|

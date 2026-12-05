@@ -1,10 +1,22 @@
-"""Compara o sorteio atual do Entre-pessoas igualado (por frase e sessão, entre todos os doadores)
-com um sorteio equilibrado (os mesmos doadores em todas as frases). Dados sintéticos do gerador
-do projeto (simulacoes/entre_pessoas/gerador.py, commit ad973ae)."""
-import sys, json
+"""Compara o sorteio por frase e sessão entre todos os doadores (o do commit de referência)
+com o sorteio equilibrado (os mesmos doadores em todas as frases de uma sessão). Dados
+sintéticos do gerador de `simulacoes/entre_pessoas/gerador.py`.
+
+    cd simulacoes/entre_pessoas_sorteio
+    python sorteio_doadores.py <saida.json> [pasta_do_gerador]
+
+O resultado publicado é `sorteio_doadores.json`; grave o novo fora da pasta e compare com
+`python ../conferir_simulacao.py <saida.json> sorteio_doadores.json`.
+"""
+import json
+import os
+import sys
+
 import numpy as np
-sys.path.insert(0, sys.argv[1])
-import gerador as G
+
+sys.path.insert(0, sys.argv[2] if len(sys.argv) > 2 else os.path.join(
+    os.path.dirname(os.path.abspath(__file__)), "..", "entre_pessoas"))
+import gerador as G  # noqa: E402
 C, REP = G.C, G.REP_TR
 
 def sorteio_equilibrado(N, K, rng, n=REP, mesmos_nas_sessoes=False):
@@ -24,7 +36,7 @@ def sorteio_equilibrado(N, K, rng, n=REP, mesmos_nas_sessoes=False):
             J[i, k] = jj; T[i, k] = tt
     return J, T
 
-def main(pasta, reps=150, N=12, K=20, semente=20261116):
+def main(saida, reps=150, N=12, K=20, semente=20261116):
     out = {}
     for mundo in ["nulo_exato", "entre_baixa", "entre_media", "entre_alta", "pior_caso"]:
         par = G.MUNDOS[mundo]
@@ -49,6 +61,12 @@ def main(pasta, reps=150, N=12, K=20, semente=20261116):
         out[mundo]["ganho_1b_atual"] = round(out[mundo]["personalizado"] - out[mundo]["igualado_atual"], 2)
         out[mundo]["ganho_1b_equilibrado"] = round(out[mundo]["personalizado"] - out[mundo]["igualado_equilibrado"], 2)
         print(mundo, out[mundo], flush=True)
-    json.dump({"semente": semente, "reps": reps, "N": N, "K": K, "resultados": out}, open("sorteio_doadores.json", "w"), indent=1)
+    with open(saida, "w") as f:
+        json.dump({"semente": semente, "reps": reps, "N": N, "K": K, "resultados": out}, f,
+                  indent=1)
 
-main(sys.argv[1])
+
+if __name__ == "__main__":
+    if len(sys.argv) < 2:
+        sys.exit(__doc__)
+    main(sys.argv[1])

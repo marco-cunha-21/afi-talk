@@ -7,7 +7,7 @@ Refaz os mesmos estudos simulados de h1b_igualado_dois_metodos.py (mesmas sement
 piloto e K = 20 sorteios) e aplica aos ganhos o t de uma amostra do programa
 (ganho_frases_fixas), que trata os ganhos dos participantes como independentes. É o teste que a
 comparação usaria se ninguém cedesse gravações aos outros. Os sorteios do jackknife não entram
-no t, mas são feitos e descartados para que cada estudo seja o mesmo da Figura 7.
+no t, mas são feitos e descartados para que cada estudo seja o mesmo de h1b_igualado_dois_metodos.py.
 """
 import json
 import os
@@ -36,7 +36,7 @@ def p_do_t(g):
     return A.ganho_frases_fixas(np.asarray(g, dtype=float)[:, None], alfa=A.ALFA_DA_H1B)["p"]
 
 
-def main(mundo, N, reps, saida, piloto=1000):
+def main(mundo, N, reps, saida, piloto=2000):
     idm = list(G.MUNDOS).index(mundo)
     par = G.MUNDOS[mundo]
     mu = G.centros(np.random.SeedSequence([H.SEMENTE, 99, idm]))
@@ -79,4 +79,4 @@ def main(mundo, N, reps, saida, piloto=1000):
 
 if __name__ == "__main__":
     main(sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), sys.argv[4],
-         int(sys.argv[5]) if len(sys.argv) > 5 else 1000)
+         int(sys.argv[5]) if len(sys.argv) > 5 else 2000)

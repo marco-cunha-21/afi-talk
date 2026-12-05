@@ -35,8 +35,8 @@ def main():
             for d in js:
                 x = d["celulas"][forma][c]
                 sem = c in ("G0", "P5")
-                f1 = "—" if sem else "{} {}".format(pct(x["fwer_forcado"]["taxa"]), ic(x["fwer_forcado"]["wilson95"]))
-                f2 = "—" if sem else "{} {}".format(pct(x["fwer_regra_anterior_forcado"]["taxa"]),
+                f1 = "n/d" if sem else "{} {}".format(pct(x["fwer_forcado"]["taxa"]), ic(x["fwer_forcado"]["wilson95"]))
+                f2 = "n/d" if sem else "{} {}".format(pct(x["fwer_regra_anterior_forcado"]["taxa"]),
                                                     ic(x["fwer_regra_anterior_forcado"]["wilson95"]))
                 out.append("| {} | {} | {} | {} {} | {} | {} {} | {} |".format(
                     c, d["N"], pct(x["d1"]["taxa"]), pct(x["fwer"]["taxa"]), ic(x["fwer"]["wilson95"]), f1,

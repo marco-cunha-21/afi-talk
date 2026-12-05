@@ -1,2 +1,6 @@
-numpy==2.5.3
-scipy==1.18.1
+# As mesmas versões de numpy e scipy de requirements.txt. Cada resultado publicado registra o
+# ambiente em que foi gerado: Python 3.13.16, numpy 2.5.3 e scipy 1.18.1 nos publicados até o
+# commit a7db284; Python 3.12.13 e as versões abaixo nos de holm_1a_1b/ e nivel_2pct/. As
+# repetições conferidas com as versões abaixo deram os mesmos valores (docs/reproduce.md).
+numpy==2.5.2
+scipy==1.18.0

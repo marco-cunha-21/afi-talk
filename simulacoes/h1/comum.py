@@ -1,19 +1,18 @@
 """Funções comuns das simulações da primeira comparação (dados sintéticos)."""
-import os, sys, hashlib, platform
+import os, sys, platform
 import numpy as np, scipy
 from scipy import stats
 RAIZ = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, RAIZ); sys.path.insert(0, os.path.join(RAIZ, "analise"))
 import analise_do_estudo as prog
 SEMENTE = 20261004
-ARQ_PROG = os.path.join(RAIZ, "analise", "analise_do_estudo.py")
 
 
 def meta():
     return {"SINTETICO": True, "semente_raiz": SEMENTE, "python": platform.python_version(),
             "numpy": np.__version__, "scipy": scipy.__version__,
             "programa": "analise/analise_do_estudo.py",
-            "sha256_programa": hashlib.sha256(open(ARQ_PROG, "rb").read()).hexdigest(),
+            "sha256_programa": prog.hashes_do_programa()["sha256_do_conjunto"],
             "aviso": "Dados SINTÉTICOS; não cobre fala apráxica real nem o tamanho real da assimetria, "
                      "do agrupamento ou das trocas."}
 

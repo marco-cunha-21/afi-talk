@@ -1,0 +1,120 @@
+{
+ "semente_raiz": 20261125,
+ "replicas": {
+  "3": 10000,
+  "5": 10000,
+  "8": 10000,
+  "12": 10000
+ },
+ "a_G0_pelo_menos_uma_falsa": {
+  "S1": {
+   "taxa": 0.0346,
+   "n": 346,
+   "replicas": 10000,
+   "wilson95": [
+    0.031192767932392697,
+    0.03836467088191238
+   ],
+   "forma": "S1",
+   "celula": "G0",
+   "N": 8
+  },
+  "S2": {
+   "taxa": 0.0403,
+   "n": 403,
+   "replicas": 10000,
+   "wilson95": [
+    0.03661865611361393,
+    0.044334404958444616
+   ],
+   "forma": "S2",
+   "celula": "G0",
+   "N": 12
+  }
+ },
+ "b_1a_verdadeira_1b_nula_1b_por_engano": {
+  "taxa": 0.0249,
+  "n": 249,
+  "replicas": 10000,
+  "wilson95": [
+   0.02202350577814466,
+   0.0281413828782291
+  ],
+  "forma": "S1",
+  "celula": "P1",
+  "N": 8
+ },
+ "c_1b_verdadeira_1a_nula_1a_por_engano": {
+  "S1": {
+   "taxa": 0.0371,
+   "n": 371,
+   "replicas": 10000,
+   "wilson95": [
+    0.033569673251505644,
+    0.04098584550041061
+   ],
+   "forma": "S1",
+   "celula": "P5",
+   "N": 12
+  },
+  "S2": {
+   "taxa": 0.0506,
+   "n": 506,
+   "replicas": 10000,
+   "wilson95": [
+    0.04647401691551558,
+    0.05507113349950097
+   ],
+   "forma": "S2",
+   "celula": "P5",
+   "N": 12
+  }
+ },
+ "d_1a_1b_verdadeiras_1c_por_engano": {
+  "taxa": 0.0475,
+  "n": 475,
+  "replicas": 10000,
+  "wilson95": [
+   0.04350191245596974,
+   0.051845618836408966
+  ],
+  "forma": "S2",
+  "celula": "P3",
+  "N": 12
+ },
+ "maior_fwer_em_qualquer_celula": {
+  "taxa": 0.0506,
+  "n": 506,
+  "replicas": 10000,
+  "wilson95": [
+   0.04647401691551558,
+   0.05507113349950097
+  ],
+  "forma": "S2",
+  "celula": "P5",
+  "N": 12
+ },
+ "sem_valor_p": {
+  "3": {
+   "a_sem_p": 0,
+   "b_sem_p": 64,
+   "c_sem_p": 0
+  },
+  "5": {
+   "a_sem_p": 0,
+   "b_sem_p": 0,
+   "c_sem_p": 0
+  },
+  "8": {
+   "a_sem_p": 0,
+   "b_sem_p": 0,
+   "c_sem_p": 0
+  },
+  "12": {
+   "a_sem_p": 0,
+   "b_sem_p": 0,
+   "c_sem_p": 0
+  }
+ },
+ "sha256_programa": "6e160aa68eb90ee7f9fd8f1be81c84c8bf34213364f6efac50b91fb5b4fdac75"
+}

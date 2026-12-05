@@ -9,14 +9,14 @@ Uso:
 Mede a taxa de pelo menos uma conclusão falsa na sequência inteira (FWER), sob o nulo global e
 sob nulos parciais, e o poder de cada componente, com 3, 5, 8 e 12 participantes. Quem decide é
 o programa de análise: _decidir_pelas_frases_fixas (primeira comparação e cada versão da escolha
-forçada), teste_da_h1b_dois_metodos (Entre-pessoas igualado) e aplicar_holm_da_familia (Holm).
+forçada), teste_da_h1b_dois_metodos (Entre-pessoas igualado). A regra de Holm, anterior ao pré-registro, fica em
+regra_anterior.py (aplicar_holm_da_familia).
 Geradores: o da primeira comparação (../h1/a_h1.py, formas S1 e S2) e o do Entre-pessoas
 (../entre_pessoas, mundo entre_alta centrado como nulo e entre_media como verdadeiro). A escolha
 forçada não tem gerador próprio: para cada versão v, D2_v = mu_v + raiz(c)·(D1 - teta1) +
 raiz(1 - c)·(raiz(r)·Z0 + raiz(1 - r)·Z_v), com c = 0,5 e r = 0,7. Não cobre fala apráxica, o
 Whisper real nem a correlação real entre os testes.
 """
-import hashlib
 import json
 import os
 import platform
@@ -31,9 +31,9 @@ SIM = os.path.dirname(AQUI)
 RAIZ = os.path.dirname(SIM)
 sys.path.insert(0, os.path.join(RAIZ, "analise"))
 import analise_do_estudo as A  # noqa: E402
+import regra_anterior  # noqa: E402
 
-with open(A.__file__, "rb") as _f:
-    SHA_PROGRAMA = hashlib.sha256(_f.read()).hexdigest()
+SHA_PROGRAMA = A.hashes_do_programa()["sha256_do_conjunto"]
 
 sys.path.insert(0, os.path.join(SIM, "h1"))
 import a_h1  # noqa: E402
@@ -89,7 +89,7 @@ def familia(testes_d2, teste_b):
     h1b = {"papel": "confirmatoria", "teste": teste_b,
            "estado": "passou" if calc else "nao_calculavel",
            "veredito": True if calc else None}
-    f = A.aplicar_holm_da_familia(degrau_2, h1b, A.CHAVES)
+    f = regra_anterior.aplicar_holm_da_familia(degrau_2, h1b, regra_anterior.CHAVES)
     return (degrau_2["estado"] == "passou", h1b["estado"] == "passou",
             f["p_do_degrau_2"]["p"], f["p_da_h1b"]["p"])
 

@@ -1,12 +1,19 @@
 """Poder e falso positivo da primeira comparação em vários níveis (dados sintéticos).
 
-Uso: python a_nivel.py <cenario> <replicas> <saida.json>
+Uso: python a_nivel.py <cenario> <replicas> <saida.json> [--com_2pct]
+
+Com --com_2pct, a taxa de rejeição também sai a 2% (nível de uma parte da hipótese 1 no
+procedimento de Holm; resultados em resultados/nivel_2pct/). Sem a opção, a saída tem os
+mesmos níveis dos arquivos de resultados/nivel_S*.json. O nível não muda os sorteios.
 """
 import sys, json, time
 import numpy as np
 import a_h1
 from comum import prog, meta, wilson, SEMENTE
-ALFAS = (0.05, 0.045, 0.04, 0.035, 0.03, 0.025)
+COM_2PCT = "--com_2pct" in sys.argv
+if COM_2PCT:
+    sys.argv.remove("--com_2pct")
+ALFAS = (0.05, 0.045, 0.04, 0.035, 0.03, 0.025) + ((0.02,) if COM_2PCT else ())
 
 
 def main():

@@ -1,7 +1,11 @@
 #!/usr/bin/env python3
 """Falso positivo e poder da comparação com o Entre-pessoas igualado (dados sintéticos).
 
-Uso: python h1b_igualado_dois_metodos.py <mundo> <N> <replicas> <saida.json> [piloto]
+Uso: python h1b_igualado_dois_metodos.py <mundo> <N> <replicas> <saida.json> [piloto] [--com_2pct]
+
+Com --com_2pct, as taxas também saem a 2% (nível de uma parte da hipótese 1 no procedimento de
+Holm; resultados em resultados/nivel_2pct/). Sem a opção, a saída tem os mesmos níveis dos
+arquivos de resultados/. O nível não muda os sorteios.
 """
 import json
 import os
@@ -22,12 +26,14 @@ import analise_do_estudo as A
 import gerador as G
 import sim_jack_ig as SJI
 
-with open(A.__file__, "rb") as _f:
-    SHA256_DA_ANALISE_NA_IMPORTACAO = __import__("hashlib").sha256(_f.read()).hexdigest()
+SHA256_DA_ANALISE_NA_IMPORTACAO = A.hashes_do_programa()["sha256_do_conjunto"]
 
 SEMENTE = 20261005
 K = 20
-ALFAS = (0.04, 0.05)
+COM_2PCT = "--com_2pct" in sys.argv
+if COM_2PCT:
+    sys.argv.remove("--com_2pct")
+ALFAS = (0.04, 0.05) + ((0.02,) if COM_2PCT else ())
 SJI.K = K
 
 
@@ -54,7 +60,7 @@ def decide(g, medias, desloc):
     return r
 
 
-def main(mundo, N, reps, saida, piloto=1000):
+def main(mundo, N, reps, saida, piloto=2000):
     idm = list(G.MUNDOS).index(mundo)
     par = G.MUNDOS[mundo]
     mu = G.centros(np.random.SeedSequence([SEMENTE, 99, idm]))
@@ -107,5 +113,5 @@ def main(mundo, N, reps, saida, piloto=1000):
 
 if __name__ == "__main__":
     main(sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), sys.argv[4],
-         int(sys.argv[5]) if len(sys.argv) > 5 else 1000)
+         int(sys.argv[5]) if len(sys.argv) > 5 else 2000)
 

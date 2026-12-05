@@ -1,7 +1,6 @@
 """Funções comuns das simulações do Entre-pessoas (dados sintéticos)."""
-import os, sys, hashlib, platform, itertools
+import os, sys, platform
 import numpy as np, scipy
-from scipy import stats
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, RAIZ); sys.path.insert(0, os.path.join(RAIZ, "analise"))
@@ -12,8 +11,8 @@ ALFA = 0.05
 
 
 def sha_programa():
-    return hashlib.sha256(open(os.path.join(RAIZ, "analise", "analise_do_estudo.py"),
-                               "rb").read()).hexdigest()
+    """SHA-256 do conjunto de arquivos do programa de análise (docs/reproduce.md)."""
+    return prog.hashes_do_programa()["sha256_do_conjunto"]
 
 
 def meta():
@@ -33,7 +32,7 @@ def wilson(k, n, z=1.96):
 
 
 def t_simples(Dpf):
-    """t do programa (degraus 1 e 2) sobre a matriz participante x frase."""
+    """t do programa (partes 1a e 1b) sobre a matriz participante x frase."""
     r = prog.ganho_frases_fixas(Dpf, alfa=ALFA)
     return (r["status"] == "passou"), r.get("ep")
 
@@ -45,21 +44,4 @@ def t_nb(g):
 
 _PERMS = {}
 
-
-def permutacoes(N, rng, nmc=4999):
-    """Todas as N! se N <= 8; senão identidade + nmc sorteadas."""
-    if N <= 8:
-        if N not in _PERMS:
-            _PERMS[N] = np.array(list(itertools.permutations(range(N))))
-        return _PERMS[N]
-    P = np.argsort(rng.random((nmc, N)), axis=1)
-    return np.vstack([np.arange(N)[None], P])
-
-
-def p_permutacao(A, perms):
-    """A (N,N): acerto global do modelo de j testado em i."""
-    N = A.shape[0]
-    T = A[np.arange(N)[None, :], perms].sum(1)
-    t0 = np.trace(A)
-    return float(np.mean(T >= t0 - 1e-12))
 

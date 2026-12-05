@@ -47,7 +47,7 @@ def nivel():
         L.append("| {} {} | {} | {} | {} | {} | {} | {} |".format(
             d["cenario"], NOMES[d["cenario"]], pior("0.05"), pior("0.04"), poder(0.10, "0.05"),
             poder(0.10, "0.04"), poder(0.15, "0.05"), poder(0.15, "0.04")))
-    L += ["", "Poder do t do programa a 4% pelo número de participantes, no cenário simétrico (Figura 6):", "",
+    L += ["", "Poder do t do programa a 4% pelo número de participantes, no cenário simétrico:", "",
           "| N | +10 | +15 |", "|---|---|---|"]
     d = ler("nivel_S1.json")
     if d:

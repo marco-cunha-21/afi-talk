@@ -16,7 +16,6 @@ MUNDOS = {
     "entre_alta":        dict(tau=1.0, gamma=0.3, sigma0=0.9, h=0.3, omega=0.3, psi=0.3),
     "pior_caso":         dict(tau=0.5, gamma=0.6, sigma0=0.9, h=0.7, omega=0.5, psi=0.5),
 }
-TAUS_VARREDURA = [0.0, 0.25, 0.5, 0.75, 1.0, 1.5]
 
 
 def centros(seed):
@@ -77,14 +76,6 @@ def sorteio_igualado(N, K, rng, n_por_sessao=REP_TR):
     return J, T
 
 
-def sorteio_proprio(K, rng, n_por_sessao):
-    """Subamostra do próprio treino (curva de aprendizagem do Personalizado)."""
-    u = rng.random((K, 2, C, REP_TR))
-    esc = np.argsort(u, axis=-1)[..., :n_por_sessao]
-    ses = np.arange(2)[None, :, None, None]; cc = np.arange(C)[None, None, :, None]
-    return (ses * C * REP_TR + cc * REP_TR + esc).reshape(K, -1)
-
-
 def avaliar_knn(d2, J=None, T=None):
     N = d2.shape[0]
     idx = d2.argmin(axis=3)
@@ -106,33 +97,6 @@ def avaliar_knn(d2, J=None, T=None):
             a = sub.argmin(axis=2)
             labg = YTR[np.take_along_axis(T[i], a.T, 1)]
             Eg[i] = por_frase(labg == YTE[None, :])
-    return M, Ef, Eg
-
-
-def avaliar_centroide(Xtr, Xte, J=None, T=None):
-    """Centroide mais próximo (classificador linear simples), mesmas saídas."""
-    N = Xtr.shape[0]
-    cen = np.stack([Xtr[:, YTR == c].mean(1) for c in range(C)], 1)
-
-    def prever(X, cn):
-        d = ((X[:, None, :] - cn[None]) ** 2).sum(-1)
-        return d.argmin(1)
-    M = np.empty((N, N, C)); Ef = np.empty((N, C))
-    for i in range(N):
-        for j in range(N):
-            M[i, j] = por_frase(prever(Xte[i], cen[j]) == YTE)
-        cf = (cen.sum(0) - cen[i]) / (N - 1)
-        Ef[i] = por_frase(prever(Xte[i], cf) == YTE)
-    Eg = None
-    if J is not None:
-        K, Mn = J.shape[1], J.shape[2]
-        n = Mn // (2 * C)
-        Eg = np.empty((N, K, C))
-        for i in range(N):
-            Xs = Xtr[J[i], T[i]].reshape(K, 2, C, n, D)
-            cn = Xs.mean(axis=(1, 3))
-            d = ((Xte[i][None, :, None, :] - cn[:, None]) ** 2).sum(-1)
-            Eg[i] = por_frase(d.argmin(-1) == YTE[None, :])
     return M, Ef, Eg
 
 
