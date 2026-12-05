@@ -1,4 +1,65 @@
+# Ambientes virtuais e caches de Python. A ponte do WhisperX usa um ambiente próprio;
+# a forma sem barra também casa um link simbólico.
+.venv/
+.venv-*/
+.venv-whisperx
+venv/
 __pycache__/
 *.pyc
+.pytest_cache/
+.ruff_cache/
 .DS_Store
+
+# Dados de voz nunca entram no repositório: gravações são dados pessoais e ficam fora
+# dele, na pasta apontada por AFI_DADOS.
+dados_participantes/
+participantes/
+coleta/
+data/
+
+# Nenhum arquivo de áudio entra, esteja onde estiver, incluindo os formatos que
+# gravadores de celular, navegadores e aplicativos de mensagem produzem.
 *.wav
+*.flac
+*.m4a
+*.mp3
+*.ogg
+*.opus
+*.aac
+*.caf
+*.aiff
+*.aif
+*.aifc
+*.au
+*.3gp
+*.amr
+*.wma
+*.mp4
+*.m4b
+*.webm
+*.w64
+
+# Saídas de execuções locais, em qualquer pasta: o JSON e as figuras que a análise grava ao lado
+# dele (a interna tem cor pelo sistema do aparelho), o relato da sessão e o sal das impressões.
+results/
+resultado*.json
+resultado*.png
+*_inteligibilidade*.png
+relatos_da_sessao.jsonl
+sal_das_impressoes
+
+# Modelos treinados e representações são derivados das gravações e não são versionados.
+*.joblib
+*.pt
+*.npy
+*.npz
+
+# Arquivos da pesquisadora e da coleta, com código de participante ou segredo de link: ficam no
+# store ou na pasta da coleta, fora do repositório. O exemplo sintético dos testes fica.
+registro_da_pesquisadora/
+ics.csv
+servico_por_participante.csv
+local_e_acompanhante.csv
+orientacao_tecnica.csv
+links.csv
+!tests/**/sintetico/ics.csv

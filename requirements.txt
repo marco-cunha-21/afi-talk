@@ -1,9 +1,28 @@
-numpy
-scipy
-scikit-learn
-torch
-transformers
-librosa
-soundfile
-pyyaml
-whisperx
+# Dependências diretas do programa, com as versões do ambiente de referência
+# (requirements.lock traz o ambiente inteiro, com as dependências indiretas).
+# Exceção: av 18.1.1, no lugar da 18.1.0 do ambiente de referência, retirada do PyPI por
+# falha ao decodificar áudio com layout de canais personalizado.
+# Python 3.12.
+#
+#     python3.12 -m venv .venv && . .venv/bin/activate
+#     pip install -r requirements.txt
+#
+# O sistema Genérico (WhisperX) roda em outro ambiente, chamado por subprocesso, porque
+# fixa versões incompatíveis com estas: requirements-whisperx.lock.txt.
+# As simulações precisam só de numpy e scipy: simulacoes/requirements.txt.
+numpy==2.5.2
+scipy==1.18.0
+scikit-learn==1.9.0
+torch==2.13.0
+transformers==5.15.0
+librosa==1.0.0
+soundfile==0.14.0
+PyYAML==6.0.3
+av==18.1.1
+jiwer==4.0.0
+joblib==1.5.3
+matplotlib==3.11.1
+pandas==3.0.5
+statsmodels==0.15.0
+threadpoolctl==3.6.0
+pytest==9.1.1
