@@ -1,0 +1,10 @@
+line-length = 100
+target-version = "py310"
+
+[lint]
+select = ["F", "E9"]
+
+[lint.per-file-ignores]
+# os testes importam fixtures de outros arquivos de teste e as recebem como argumento
+"tests/**" = ["F811"]
+"analise/analise_do_estudo.py" = ["F401"]
