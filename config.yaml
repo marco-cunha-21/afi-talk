@@ -1,26 +1,59 @@
+# Definições do estudo AFI-Talk lidas pelo programa.
+#
+# Este arquivo diz o desenho registrado no pré-registro (OSF); onde uma chave corresponde
+# a um campo do pré-registro, o campo vem citado. As regras de decisão da análise ficam em
+# analise/chaves.json, que o programa de análise confere contra este arquivo.
+
 reprodutibilidade:
-  seed: 42
+  seed: 42                              # semente dos classificadores (campo 15)
 
 caminhos:
-  dados: .
+  dados: .                              # relativo a AFI_DADOS, fora do repositório
   exemplos: exemplos
   store: store
   resultados: results
 
+# Padronização do áudio, igual para os três sistemas (campo 19).
 audio:
   taxa_amostragem: 16000
   mono: true
   normalizacao: pico
-  rms_alvo: 0.1
   cortar_silencio:
     ativo: true
     top_db: 30
   duracao_minima_s: 0.25
+  # Classe 1 de exclusão (campo 21): saturação e fala cortada excluem. A gravação com mais
+  # de `classe_3_duracao_contada_acima_de_s` de som fica na análise (classe 3) e é contada.
   criterios_da_classe_1:
     saturacao: 0.001
     fala_cortada: {inicio_s: 0.1, fim_s: 0.1}
-    duracao_maxima_s: 10
+    classe_3_duracao_contada_acima_de_s: 10
+  # A folga da fala cortada é medida contra o piso de ruído da própria gravação
+  # (Protocolo detalhado, seção 9).
+  bordas:
+    metodo: piso_de_ruido
+    percentil_do_piso: 10
+    margem_db: 10
+    # Som longo e contínuo (mais de 90 % dos quadros): o piso é procurado nos quadros mais
+    # fracos, nesta ordem, até separar o som; sem separação, vale `pico - top_db`.
+    percentis_quando_o_piso_nao_separa: [5, 2, 1, 0]
+    # As duas pontas são comparadas: o silêncio de cada uma é o quantil 75 do nível dos quadros
+    # fora da fala naquela ponta; a ponta cujo silêncio passa o da outra em mais de 10 dB (a
+    # mesma margem do piso) é medida de novo contra o silêncio da outra ponta. Fala cortada com
+    # um começo fraco e pouco silêncio no fim deixa de passar.
+    quantil_do_silencio_da_borda: 75
+    desnivel_maximo_entre_as_bordas_db: 10
+    # A ponta só é medida de novo quando o silêncio dela fica a menos de 18 dB do pico: trecho
+    # tão perto do pico é fala fraca; ruído de sala mais longe do pico que muda de nível entre as
+    # pontas não reprova fala inteira.
+    distancia_maxima_do_pico_para_medir_de_novo_db: 18
+    # Em cada percentil do piso, a separação só vale com pelo menos 8 quadros seguidos acima do
+    # limiar (8 passos de 512 amostras: 0,256 s, o mínimo de som do campo 21). Um quadro de pico
+    # sozinho não separa a fala do silêncio.
+    minimo_de_quadros_consecutivos_na_separacao: 8
 
+# Representação acústica do Personalizado e do Entre-pessoas (campo 15): XLSR-53 congelado,
+# média no tempo dos quadros de uma camada. O programa recusa pesos diferentes destes.
 embeddings:
   congelado: true
   checkpoints:
@@ -33,31 +66,23 @@ embeddings:
   pooling: media
   dispositivo: auto
 
-engenharia:
-  sufixo_da_raiz: _engenharia
-
+# Classificadores (campo 15): um vizinho mais próximo e regressão logística.
 classificadores:
   knn:
     ativo: true
-    valores_k: [1, 3, 5]
+    valores_k: [1]
   regressao_logistica:
     ativo: true
     C: 1.0
     max_iter: 2000
 
-abstencao:
-  reportar_curva: false
-
-splits:
-  esquema: tres_vias
-  fracoes:
-    treino: 0.6
-    teste: 0.2
-    consistencia: 0.2
-  estratificado_por_classe: true
-
 condicoes:
+  # A configuração do Personalizado é escolhida só com as sessões de treino, uma como
+  # treino e a outra como validação, nos dois sentidos (campo 15).
   esquema_de_selecao: loso
+  # As quatro configurações registradas (campo 15). A primeira da lista é a padrão,
+  # usada quando alguma frase tem menos de `minimo_por_frase_na_sessao` gravações
+  # válidas numa sessão de treino.
   grade_fixa:
     ativa: true
     criterio: uar
@@ -70,6 +95,8 @@ condicoes:
       - {nome: log_c18,  camada: 18, classificador: regressao_logistica}
   agregacao_da_selecao_entre_pessoas: agrupada
   ativas: [personalizado, entre_pessoas, generico]
+  # Genérico (campo 15): Whisper medium pelo WhisperX, em ambiente próprio
+  # (requirements-whisperx.lock.txt). Revisão e SHA-256 conferidos na carga.
   generico:
     modelo: medium
     idioma: pt
@@ -77,13 +104,25 @@ condicoes:
     revisao: "08e178d48790749d25932bbc082711ddcfdfbc4f"
     sha256_dos_arquivos: "b4ffdc08b46c4f51f369a7b3af94d7408b0ae898451f6c5e7a5798143ef7171c"
     sha256_do_vad: "6d939b3e09ac660b64b825ba75d2271e52c48df240ddc454d6bb25c7111ac50a"
-
-    regua: caracteres
+  # Comparação secundária com o large-v3, sem valor p (campos 03 e 15).
+  generico_large_v3:
+    modelo: large-v3
+    revisao: "edaa852ec7e145841d8ffdb056a99866b5f0a478"
+    sha256_dos_arquivos: "c513112f5ddf9bebb186bd2b093d7af452126692003cbeeb4bf92c0e0f8324bf"
+  # Escolha forçada da hipótese 1c (campos 03 e 15): openai-whisper em PyTorch; as três versões
+  # da nota (soma, média por token e calibrada pelo silêncio) decidem juntas, pelo maior dos três
+  # valores p (campo 20). O checkpoint e o SHA-256 dele são medidos na máquina da análise e
+  # gravados aqui antes do congelamento; enquanto a marca estiver aqui, o programa recusa
+  # rodar a escolha forçada.
   whisper_forcado:
     ligado: true
-    normalizacao: soma
+    normalizacao: media_por_token
+    executor: pytorch
+    checkpoint: "A PREENCHER"
+    sha256_do_checkpoint: "A PREENCHER"
     grafias: [como_escrita, maiuscula_e_ponto]
 
+# As doze frases (campo 07; anexo com a lista das doze frases).
 frases_alvo:
   me_ajuda: "me ajuda"
   estou_com_dor: "estou com dor"
@@ -98,6 +137,7 @@ frases_alvo:
   eu_nao_gosto: "eu não gosto"
   eu_consigo: "eu consigo"
 
+# Pictogramas ARASAAC de cada frase (pagina_coleta/pictogramas/MANIFESTO.json).
 pictogramas:
   me_ajuda: [32648]
   estou_com_dor: [36480, 2367]
@@ -112,20 +152,18 @@ pictogramas:
   eu_nao_gosto: [6155]
   eu_consigo: [31408]
 
-palavras_dos_pictogramas: {}
-
+# Coleta (campos 07, 08 e 11).
 coleta:
-  protocolo_provisorio: true
   palavra_sob_pictograma: false
   frase_sobre_pictogramas: false
   sessao_por_dia: recusa
+  # Parâmetro da página de coleta (campo 11: 1,5 s entre a gravação confirmada e a próxima
+  # frase-modelo). Nenhum módulo deste repositório o lê.
   ritmo:
     intervalo_ate_proxima_frase_ms: 1500
-  pausa_entre_blocos_s: 60
-  limite_da_sessao_min: 15
-
   dividir_consistencia: true
   semente_do_sorteio: afi-2026
+  # Sessões 1 e 2: treino; 3 e 4: consistência (só hipótese 2); 5 e 6: teste (campo 07).
   sessoes:
     - numero: 1
       conjunto: treino
@@ -145,11 +183,7 @@ coleta:
     - numero: 6
       conjunto: teste
       repeticoes: 3
-
-  blocos_de_consistencia: {}
-
-  caminho_do_dado: null
-
+  # As oito frases dos blocos de consistência (campo 07).
   subconjunto_consistencia:
     - me_ajuda
     - preciso_descansar
@@ -160,40 +194,19 @@ coleta:
     - eu_consigo
     - nao_estou_bem
 
-  validacao_pendente: {}
-
+# Índice de variabilidade da hipótese 2 (campo 17).
 inconsistencia:
-  decomposicao_tempo_forma_ligada: false
   suavizacao:
     metodo: meia_onda
     frequencia_de_corte_hz: 15
     ordem_do_filtro: 4
-    janela_rms_ms: 20
   pontos_no_tempo: 1000
   pontos_do_desvio: 50
   ddof: 1
   taxa_amostragem: 16000
   agregacao: mediana
 
-  elegibilidade_de_blocos:
-    ativa: false
-    minimo_de_repeticoes: 12
-    exigir_posicao_estavel: true
-    exigir_canal_estavel: true
-
-interface:
-  porta: 7860
-  compartilhar: false
-
-analise_em_verificacao:
-  metodo_da_h1: k_fixo_3
-  h1b_confirmatoria: false
-  holm_h1a_h1b: true
-  n_minimo_dois_fatores: 3
-  min_gravacoes_validas_por_frase: null
-  metodo_da_h2_em_verificacao: null
-  h2_minimo_de_frases_com_indice: 4
-  sensibilidade_barulho: false
-  sensibilidade_6_primeiras: false
-  sensibilidade_letras_palavras: false
-  sensibilidade_sessoes_completas: false
+# Escuta das gravações (campo 21; Protocolo, seção 1): o resultado de um participante só é
+# calculado depois de todas as gravações dele terem a ficha da escuta.
+escuta:
+  exigir: true
