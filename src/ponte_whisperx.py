@@ -1,12 +1,36 @@
-"""Ponte do WhisperX — o lado filho do subprocesso (roda no .venv-whisperx)."""
+"""Ponte do WhisperX, o lado filho do subprocesso (roda no .venv-whisperx).
+
+Executado pelo Python de `.venv-whisperx`, onde o WhisperX tem as versões dele (torch 2.8,
+huggingface_hub abaixo de 1.0), separadas das do programa. O lado pai é
+`src/transcritor.py` (`TranscritorWhisperX`): modelo carregado uma vez, transcrições em série,
+uma linha JSON por mensagem.
+
+  filho → pai, ao carregar: {"pronto": true, "modelo", "versoes", "pesos", "decodificacao", ...}
+  pai → filho: {"id", "taxa": 16000, "sinal_b64": float32 little-endian em base64,
+                "sem_detector"?, "initial_prompt"?}
+  filho → pai: {"id", "texto", "trechos", "sem_detector"} ou {"id", "erro"}
+
+O stdout fica só para o protocolo: o descritor 1 é duplicado no início e o stdout comum vai
+para o stderr, com o que as bibliotecas imprimem.
+
+Uso manual (aquecer/baixar o modelo, uma vez):
+    .venv-whisperx/bin/python src/ponte_whisperx.py --modelo medium --aquecer
+"""
 import argparse
 import base64
 import json
 import os
 import sys
 
+# Parâmetros de decodificação fixos desta ponte; saem na saudação para entrar na procedência.
+# Mudar qualquer um muda o piso do estudo (o Genérico): depois do pré-registro, não é ajuste de
+# engenharia.
 DISPOSITIVO = "cpu"
-TIPO_DE_COMPUTO = "int8"
+# Pré-registro (campo 15; anexo, seção 6): ponto flutuante de 32 bits, o padrão do executor em
+# CPU.
+TIPO_DE_COMPUTO = "float32"
+TAXA = 16000
+JANELA_SEM_DETECTOR_S = 30
 TAMANHO_DO_LOTE = 8
 PACOTES_DA_PROCEDENCIA = ("whisperx", "faster-whisper", "ctranslate2", "torch")
 
@@ -20,12 +44,17 @@ def versoes_dos_pacotes(pacotes=PACOTES_DA_PROCEDENCIA):
         try:
             versoes[pacote] = metadata.version(pacote)
         except metadata.PackageNotFoundError:
-            versoes[pacote] = "AUSENTE: pacote não instalado neste venv"
+            versoes[pacote] = "ausente: pacote não instalado neste venv"
     return versoes
 
 
 def opcoes_efetivas(modelo):
-    """As opções de decodificação que o modelo carregado vai usar, como dict."""
+    """As opções de decodificação que o modelo carregado vai usar, como dict.
+
+    O whisperx guarda-as em `modelo.options` (feixe, temperaturas, supressões etc.). Se a
+    biblioteca mudar e o atributo sumir, devolve o motivo em vez de fingir que não há opção
+    nenhuma.
+    """
     import dataclasses
 
     opcoes = getattr(modelo, "options", None)
@@ -51,7 +80,11 @@ def parametros_do_vad(modelo):
 
 
 def _busca_de_modulo():
-    """`modulo_com_tensores` de src/identidade_dos_pesos.py, carregado pelo caminho."""
+    """`modulo_com_tensores` de src/identidade_dos_pesos.py, carregado pelo caminho.
+
+    A ponte roda no .venv-whisperx, fora do pacote `src`; o módulo da identidade só usa a
+    biblioteca padrão, por isso é lido direto do arquivo vizinho.
+    """
     try:
         from src.identidade_dos_pesos import modulo_com_tensores
         return modulo_com_tensores
@@ -66,12 +99,23 @@ def _busca_de_modulo():
 
 
 def _modulo_com_tensores(objeto, profundidade=4):
-    """O primeiro objeto com `state_dict()` não vazio em `objeto` ou dentro dele."""
+    """O primeiro objeto com `state_dict()` não vazio em `objeto` ou dentro dele.
+
+    A busca percorre também mapeamentos (o VAD do WhisperX 3.8.6 guarda o módulo com os pesos em
+    `vad_pipeline._inferences`) e ignora módulos com `state_dict()` vazio; a busca mora em
+    src/identidade_dos_pesos.py.
+    """
     return _busca_de_modulo()(objeto, profundidade)
 
 
 def identidade_do_vad(modelo):
-    """Classe do detector de voz e sha256 dos tensores que ele carregou."""
+    """Classe do detector de voz e sha256 dos tensores que ele carregou.
+
+    O VAD decide quais gravações viram transcrição vazia; seus pesos fazem parte da identidade
+    do Genérico. O sha256 é o mesmo procedimento de `ExtratorEmbeddings.hash_dos_pesos` (nome,
+    tipo, forma e bytes de cada tensor, em ordem de nome). Sem módulo com tensores acessível, a
+    lacuna fica escrita.
+    """
     import hashlib
 
     import torch
@@ -94,7 +138,13 @@ def identidade_do_vad(modelo):
 
 
 def identidade_dos_pesos(caminho_do_modelo, revisao_pedida=None):
-    """Quais pesos a ponte carregou: commit do snapshot e sha256 dos arquivos."""
+    """Quais pesos a ponte carregou: commit do snapshot e sha256 dos arquivos.
+
+    O commit sai do nome da pasta do snapshot no cache do Hub (`.../snapshots/<commit>`); fora
+    desse layout, a lacuna fica escrita. O sha256 é medido nos arquivos do modelo (`model.bin`,
+    `config.json`, `tokenizer.json`, `vocabulary.txt`), não inferido do nome do blob. Nenhum
+    caminho completo sai daqui, porque ele traz o nome do usuário da máquina.
+    """
     import hashlib
 
     pasta = os.path.realpath(str(caminho_do_modelo))
@@ -114,15 +164,113 @@ def identidade_dos_pesos(caminho_do_modelo, revisao_pedida=None):
         arquivos[nome] = resumo.hexdigest()
     return {
         "revisao_pedida": revisao_pedida if revisao_pedida is not None else (
-            "NAO_FIXADA: sem --revisao, vale a versão corrente do Hub/cache"
+            "NAO_FIXADA: sem --revisão, vale a versão corrente do Hub/cache"
         ),
         "commit_carregado": commit,
         "sha256_dos_arquivos": arquivos or "NAO_LIDO: a pasta do modelo não tem arquivos",
     }
 
 
+def trechos_sem_detector(n_amostras, taxa=TAXA, janela_s=JANELA_SEM_DETECTOR_S):
+    """Os trechos que substituem o detector de voz (anexo, seção 6).
+
+    A gravação inteira como um único trecho; se passar de 30 s (o sinal já chega com as pontas
+    cortadas), trechos consecutivos de até 30 s, como os que o detector entrega ao
+    decodificador. Devolve [(início_s, fim_s)].
+    """
+    n = int(n_amostras)
+    if n <= 0:
+        raise ValueError("sinal vazio não tem trecho")
+    passo = int(janela_s * taxa)
+    return [(i / taxa, min(i + passo, n) / taxa) for i in range(0, n, passo)]
+
+
+def detector_inteiro(trechos):
+    """Substituto do detector de voz do WhisperX que devolve `trechos` prontos: o Genérico sem
+    o detector recebe a gravação inteira como um trecho, ou trechos consecutivos de até 30 s
+    (campo 15; Protocolo, seção 6). O teste com o pacote real é o de `AFI_TESTES_REAIS=1`.
+    """
+    from whisperx.vads import Vad  # import tardio: só existe no ambiente da ponte
+
+    class _DetectorInteiro(Vad):
+        def __init__(self):
+            pass
+
+        @staticmethod
+        def preprocess_audio(audio):
+            return audio
+
+        def __call__(self, *_a, **_k):
+            return list(trechos)
+
+        @staticmethod
+        def merge_chunks(segmentos, *_a, **_k):
+            return [{"start": float(i), "end": float(f), "segments": [(float(i), float(f))]}
+                    for i, f in segmentos]
+
+    return _DetectorInteiro()
+
+
+def com_initial_prompt(opcoes, texto):
+    """Cópia das opções do decodificador com `initial_prompt` (dataclass ou tupla nomeada); tipo
+    desconhecido é recusado, em vez de ignorar o texto.
+    """
+    import dataclasses
+    if dataclasses.is_dataclass(opcoes):
+        return dataclasses.replace(opcoes, initial_prompt=str(texto))
+    if hasattr(opcoes, "_replace"):
+        return opcoes._replace(initial_prompt=str(texto))
+    raise ValueError("as opções do decodificador ({}) não aceitam initial_prompt".format(
+        type(opcoes).__name__))
+
+
+# Campo 23, item 15: as frases separadas por uma vírgula seguida de um espaço.
+SEPARADOR_DO_ITEM_15 = ", "
+
+
+def texto_inicial_das_frases(frases):
+    """O texto inicial do item 15 do campo 23: as frases como escritas em `frases_alvo` do
+    config.yaml (minúsculas, com acento, sem pontuação final), em ordem alfabética, separadas por
+    uma vírgula seguida de um espaço. A ordem é a dos pontos de código; nas doze frases do estudo
+    ela coincide com a alfabética sem acentos, e o texto inteiro está no campo 23.
+    """
+    frases = [str(f).strip() for f in frases]
+    if not frases or any(not f for f in frases) or len(set(frases)) != len(frases):
+        raise ValueError("o texto inicial precisa das frases, sem frase vazia nem repetida")
+    return SEPARADOR_DO_ITEM_15.join(sorted(frases))
+
+
+def transcrever(modelo, sinal, sem_detector=False, initial_prompt=None):
+    """(texto, trechos) de uma gravação.
+
+    `trechos` é o número de trechos devolvidos pela transcrição (com o detector, um por trecho
+    de fala detectado): zero trechos com o detector é gravação esvaziada pelo detector,
+    diferente de transcrição vazia (trechos com texto vazio). O texto é o de todos os trechos,
+    unidos por um espaço (campo 15). `initial_prompt` serve só ao item 15 do campo 23 e é
+    passado às opções do decodificador.
+    """
+    original_vad = modelo.vad_model
+    original_opcoes = modelo.options
+    try:
+        if sem_detector:
+            modelo.vad_model = detector_inteiro(trechos_sem_detector(sinal.size))
+        if initial_prompt is not None:
+            modelo.options = com_initial_prompt(original_opcoes, initial_prompt)
+        resultado = modelo.transcribe(sinal, batch_size=TAMANHO_DO_LOTE)
+    finally:
+        modelo.vad_model = original_vad
+        modelo.options = original_opcoes
+    segmentos = resultado.get("segments", [])
+    texto = " ".join(seg.get("text", "").strip() for seg in segmentos).strip()
+    return texto, len(segmentos)
+
+
 def resolver_modelo(modelo, revisao=None, baixar=None):
-    """Pasta local do modelo, na revisão pedida (None = a corrente)."""
+    """Pasta local do modelo, na revisão pedida (None = a corrente).
+
+    A ponte resolve a pasta antes de carregar e carrega a pasta: assim o que a procedência
+    declara é o que o whisperx leu.
+    """
     if os.path.isdir(str(modelo)):
         return str(modelo)
     if baixar is None:
@@ -144,6 +292,7 @@ def principal():
     )
     argumentos = parser.parse_args()
 
+    # Canal exclusivo do protocolo; prints de bibliotecas caem no stderr.
     protocolo = os.fdopen(os.dup(1), "w", buffering=1)
     os.dup2(2, 1)
 
@@ -167,9 +316,12 @@ def principal():
             "tamanho_do_lote": TAMANHO_DO_LOTE,
             "idioma": argumentos.idioma,
             "opcoes_do_modelo": opcoes_efetivas(modelo),
+            # O VAD decide o que chega ao decodificador: fala curta cortada por ele vira
+            # transcrição vazia, que é SEM_CORRESPONDENCIA no casamento.
             "vad": parametros_do_vad(modelo),
         },
     }
+    # default=str: opção exótica (ex.: tupla de numpy) vira texto, não derruba a carga
     protocolo.write(json.dumps(saudacao, ensure_ascii=False, default=str) + "\n")
     if argumentos.aquecer:
         return 0
@@ -192,13 +344,12 @@ def principal():
             ).copy()
             if sinal.size == 0:
                 raise ValueError("o sinal chegou vazio à ponte")
-            resultado = modelo.transcribe(sinal, batch_size=TAMANHO_DO_LOTE)
-            texto = " ".join(
-                segmento.get("text", "").strip()
-                for segmento in resultado.get("segments", [])
-            ).strip()
-            resposta = {"id": identificador, "texto": texto}
-        except Exception as erro:
+            texto, trechos = transcrever(
+                modelo, sinal, sem_detector=bool(pedido.get("sem_detector", False)),
+                initial_prompt=pedido.get("initial_prompt"))
+            resposta = {"id": identificador, "texto": texto, "trechos": trechos,
+                        "sem_detector": bool(pedido.get("sem_detector", False))}
+        except Exception as erro:  # a falha de uma transcrição não mata a ponte
             resposta = {
                 "id": identificador,
                 "erro": "{}: {}".format(type(erro).__name__, erro),
@@ -209,4 +360,3 @@ def principal():
 
 if __name__ == "__main__":
     sys.exit(principal())
-

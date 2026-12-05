@@ -1,34 +1,18 @@
-"""Medida de inconsistência da fala do projeto AFI (STI acústico)."""
-from inconsistencia.blocos import (
-    ABBA_BAAB,
-    dividir_em_blocos,
-    elegibilidade_do_bloco,
-    elegibilidade_dos_blocos,
-    filtrar_stis_elegiveis,
-    opcoes_de_elegibilidade,
-    resumo_por_posicao,
-    sequencia_de_posicoes,
-)
+"""Índice de variabilidade da hipótese 2 (campo 17) e a regra do bloco de repetições.
+
+O pacote importa só numpy e scipy; o áudio de arquivo é lido por `src.preprocess`. Nenhum
+módulo daqui importa torch, transformers ou sklearn (há teste que confere).
+"""
 from inconsistencia.agregar import (
-    agregar_stis,
+    blocos_de_consistencia_do_banco,
     gravacoes_de_consistencia,
-    indice_do_participante,
     stis_por_frase,
 )
-from inconsistencia.decomposicao import (
-    DecomposicaoDesligada,
-    decompor_tempo_forma,
-)
+from inconsistencia.blocos import bloco_da_frase
 from inconsistencia.envoltoria import (
     extrair_envoltoria,
     normalizar_amplitude,
     normalizar_tempo,
-)
-from inconsistencia.qualidade import (
-    dispersao_de_inicio,
-    fracao_de_silencio,
-    qualidade_de_uma_frase,
-    veredito_do_alinhamento,
 )
 from inconsistencia.sti import calcular_sti
 from inconsistencia.variacao import (
@@ -39,31 +23,16 @@ from inconsistencia.variacao import (
 )
 
 __all__ = [
-    "ABBA_BAAB",
-    "agregar_stis",
+    "agregar_variacao",
+    "bloco_da_frase",
+    "blocos_de_consistencia_do_banco",
     "calcular_sti",
-    "DecomposicaoDesligada",
-    "decompor_tempo_forma",
-    "dispersao_de_inicio",
-    "dividir_em_blocos",
-    "elegibilidade_do_bloco",
-    "elegibilidade_dos_blocos",
-    "filtrar_stis_elegiveis",
-    "opcoes_de_elegibilidade",
-    "resumo_por_posicao",
-    "sequencia_de_posicoes",
-    "fracao_de_silencio",
-    "qualidade_de_uma_frase",
-    "veredito_do_alinhamento",
     "extrair_envoltoria",
     "gravacoes_de_consistencia",
-    "indice_do_participante",
+    "medidas_da_repeticao",
     "normalizar_amplitude",
     "normalizar_tempo",
     "stis_por_frase",
-    "agregar_variacao",
-    "medidas_da_repeticao",
     "variacao_da_frase",
     "variacao_por_frase",
 ]
-

@@ -1,24 +1,43 @@
-"""Avaliação do pipeline: validação cruzada, métricas e resultados rastreáveis."""
+"""Avaliação dos classificadores: esquemas, medidas e gravação dos resultados.
+
+1. Esquemas: uma sessão de treino fora de cada vez (as duas rodadas entre as sessões 1 e 2
+   da seleção do Personalizado, campo 15), um doador fora de cada vez (seleção do
+   Entre-pessoas) e treino e teste fixos (avaliação nas gravações de teste). `avaliar_loo`
+   (uma gravação fora de cada vez) não entra na seleção nem na análise. O classificador é
+   clonado e treinado de novo em cada rodada.
+
+2. Medidas (campos 16 e 17): UAR, a média simples, entre as frases, da proporção de
+   acertos de cada frase; acurácia; acerto entre as três frases de maior nota (usado só no
+   desempate da seleção, com o empate contando contra); matriz de confusão. Empate na
+   maior nota vale 1/k (`creditos_no_top1`, campo 20).
+
+3. `criar_pasta_resultados` cria `results/<carimbo>_<nome>/`, `gravar_config_usado` guarda
+   nela a cópia do config e `figura_matriz_confusao` desenha a matriz de confusão.
+"""
 from __future__ import annotations
 
-import json
 from datetime import datetime
+from fractions import Fraction
 from pathlib import Path
 
 import matplotlib
 
-matplotlib.use("Agg")
+matplotlib.use("Agg")  # gera figuras direto em arquivo (sem janela; funciona em testes)
 import matplotlib.pyplot as plt
 import numpy as np
 import yaml
 from sklearn.base import clone
-from sklearn.metrics import confusion_matrix
 
 from src.config import RAIZ_PROJETO
 
 
 class PaneDoTranscritor(Exception):
-    """O transcritor falhou em todas as gravações de teste de uma pessoa."""
+    """O transcritor falhou em todas as gravações de teste de uma pessoa.
+
+    Nenhuma tentativa de reconhecimento rodou, então não há o que contar como erro: o Genérico
+    fica indisponível para essa pessoa, com o motivo. Falha em parte das gravações continua
+    contando como erro de reconhecimento.
+    """
 
 
 class PaneDoTranscritorNoAudio(PaneDoTranscritor, ValueError):
@@ -29,8 +48,15 @@ class PaneDoTranscritorNaInfraestrutura(PaneDoTranscritor, RuntimeError):
     """Pane com alguma falha que não é rejeição de áudio (ponte, modelo, ambiente)."""
 
 
+# ----------------------------------------------------------------------------
+# métricas
+# ----------------------------------------------------------------------------
 def postos_pessimistas(verdadeiros, probabilidades, classes):
-    """Posto do rótulo verdadeiro em cada gravação, com empate contando contra."""
+    """Posto do rótulo verdadeiro em cada gravação, com empate contando contra.
+
+    posto = quantas classes têm probabilidade maior ou igual à do rótulo verdadeiro, excluindo
+    ele próprio. Posto 0 = acerto no top-1 sem empate.
+    """
     posicao = {classe: i for i, classe in enumerate(classes)}
     postos = []
     for rotulo, probs in zip(verdadeiros, np.asarray(probabilidades)):
@@ -39,19 +65,37 @@ def postos_pessimistas(verdadeiros, probabilidades, classes):
     return postos
 
 
-def acertos_no_top1(verdadeiros, probabilidades, classes):
-    """Acerto 0/1 no top-1 com empate contando como erro (posto pessimista)."""
-    return [posto == 0 for posto in postos_pessimistas(verdadeiros, probabilidades, classes)]
-
-
 def marcar_sem_resposta(predicoes, classes):
-    """Por gravação, se a predição está fora do universo de classes."""
+    """Por gravação, se a predição está fora do universo de classes.
+
+    Predição fora das classes é sentinela de "não houve resposta" (transcrição vazia ou falha do
+    transcritor no Genérico, falha da escolha forçada). O vetor dessas gravações é todo zero, o
+    que pareceria empate de todas as classes no topo; tratado como empate, daria crédito 1/K a
+    quem não respondeu nada. Elas valem 0 e ficam fora da contagem de empates.
+    """
     universo = {str(c) for c in classes}
     return [str(p) not in universo for p in predicoes]
 
 
+def acerto_exato(valor, n_classes):
+    """O acerto de uma gravação (1, 0 ou 1/t, com t até o número de frases) como fração exata.
+
+    Frações de denominador até `n_classes` distam mais que 1/n_classes² entre si, e o ponto
+    flutuante de 1/t erra menos que isso; a fração mais próxima é a exata.
+    """
+    return Fraction(float(valor)).limit_denominator(max(1, int(n_classes)))
+
+
+def media_exata(fracoes):
+    """Média de frações em aritmética exata (a ordem da soma não muda o resultado)."""
+    fracoes = list(fracoes)
+    return sum(fracoes, Fraction(0)) / len(fracoes)
+
+
 def creditos_no_top1(verdadeiros, probabilidades, classes, sem_resposta=None):
-    """Acerto de cada gravação no top-1, com o empate valendo o sorteio."""
+    """Acerto de cada gravação: 1 se a frase pedida tem sozinha a maior nota, 1/k se ela
+    empata na maior nota com outras k − 1 frases, 0 nos outros casos e quando o sistema não
+    respondeu (campo 20)."""
     probabilidades = np.asarray(probabilidades, dtype=float)
     verdadeiros = list(verdadeiros)
     if sem_resposta is None:
@@ -71,7 +115,12 @@ def creditos_no_top1(verdadeiros, probabilidades, classes, sem_resposta=None):
 
 
 def empatadas_no_topo(probabilidades, classes, sem_resposta=None):
-    """Por gravação, as classes empatadas na maior nota (lista vazia sem empate)."""
+    """Por gravação, as classes empatadas na maior nota (lista vazia sem empate).
+
+    É o conjunto entre o qual o sorteio implícito de `creditos_no_top1` distribui a gravação; a
+    matriz de confusão e o `acertos.csv` usam o mesmo conjunto. Gravação-sentinela não tem
+    empate (lista vazia).
+    """
     probabilidades = np.asarray(probabilidades, dtype=float)
     if probabilidades.size == 0:
         return []
@@ -85,17 +134,11 @@ def empatadas_no_topo(probabilidades, classes, sem_resposta=None):
     return saida
 
 
-def empates_no_topo(probabilidades):
-    """Em quais gravações o máximo de probabilidade não é único."""
-    probabilidades = np.asarray(probabilidades, dtype=float)
-    if probabilidades.size == 0:
-        return []
-    topo = probabilidades.max(axis=1)
-    return [bool(n > 1) for n in (probabilidades == topo[:, None]).sum(axis=1)]
-
-
 def taxa_topk(verdadeiros, probabilidades, classes, k=3):
-    """Fração das gravações cujo rótulo verdadeiro está entre os k mais prováveis."""
+    """Fração das gravações cujo rótulo verdadeiro está entre os k mais prováveis.
+
+    `probabilidades` tem uma linha por gravação, alinhada à ordem de `classes`.
+    """
     verdadeiros = list(verdadeiros)
     if not verdadeiros:
         raise ValueError("Não há gravações para calcular o top-{}.".format(k))
@@ -106,7 +149,15 @@ def taxa_topk(verdadeiros, probabilidades, classes, k=3):
 
 def matriz_de_confusao_esperada(verdadeiros, predicoes, probabilidades, classes,
                                 sem_resposta=None):
-    """Matriz de confusão com o empate distribuído: 1/t para cada empatada."""
+    """Matriz de confusão com o empate distribuído: 1/t para cada empatada.
+
+    Linha = frase verdadeira, coluna = frase respondida. Sem empate, a gravação soma 1 na coluna
+    da predição. Com t classes empatadas no topo, soma 1/t em cada uma delas: é a matriz
+    esperada se o empate fosse desfeito por sorteio, e a diagonal bate com o crédito do acerto.
+    Dar a gravação inteira à primeira empatada faria a matriz carregar o desempate alfabético.
+    Gravação-sentinela não entra (não respondeu frase nenhuma); é contada à parte por quem
+    chama.
+    """
     classes = [str(c) for c in classes]
     posicao = {c: i for i, c in enumerate(classes)}
     matriz = np.zeros((len(classes), len(classes)), dtype=float)
@@ -127,7 +178,12 @@ def matriz_de_confusao_esperada(verdadeiros, predicoes, probabilidades, classes,
 
 
 def _alinhar_probabilidades(classes_globais, classes_do_modelo, probs):
-    """Reordena as probabilidades de um modelo para a ordem global de classes."""
+    """Reordena as probabilidades de um modelo para a ordem global de classes.
+
+    Numa dobra do LOO o modelo pode não conhecer alguma classe (ex.: classe com 1 só exemplo,
+    deixado de fora); a probabilidade dela vira 0, a ausência conta contra o modelo, como deve
+    ser.
+    """
     alinhado = np.zeros(len(classes_globais), dtype=float)
     posicao = {classe: i for i, classe in enumerate(classes_globais)}
     for classe, p in zip(classes_do_modelo, probs):
@@ -136,7 +192,11 @@ def _alinhar_probabilidades(classes_globais, classes_do_modelo, probs):
 
 
 def _empates_de_votos(modelo, X):
-    """`(havia_empate_de_votos, desfeito)` por linha, ou `None`."""
+    """`(havia_empate_de_votos, desfeito)` por linha, ou `None`.
+
+    Só o kNN do projeto (`KNNDesempatePeloMaisProximo`) tem o método; os demais classificadores
+    devolvem `None` e o bloco do reporte não sai.
+    """
     estimador = modelo.steps[-1][1] if hasattr(modelo, "steps") else modelo
     if not hasattr(estimador, "empates_de_votos"):
         return None
@@ -156,7 +216,12 @@ def _juntar_empates(acumulado, novo):
 
 
 def _bloco_do_desempate(empates_de_votos, n):
-    """Taxa de empate de votos do kNN antes e depois do desempate."""
+    """Taxa de empate de votos do kNN antes e depois do desempate.
+
+    `antes` = gravações em que os votos do kNN empataram no topo; `depois` = as que continuaram
+    empatadas (empate residual), que valem 1/t no acerto. É só reporte: não muda acurácia, UAR
+    nem top-3 (quem os muda é o próprio classificador, antes daqui).
+    """
     havia, desfeito = empates_de_votos
     n_havia = int(sum(havia))
     n_desfeitos = int(sum(desfeito))
@@ -183,27 +248,75 @@ def _validar_knn_para_n(classificador, n_treino):
         )
 
 
+def notas_do_top3(modelo, X, classes):
+    """Notas por frase usadas no acerto entre as três primeiras opções (top-3).
+
+    Pré-registro, campo 15: a nota de cada frase é a probabilidade na regressão logística e, no
+    vizinho mais próximo, menos a menor distância às gravações de treino daquela frase (no
+    espaço padronizado do pipeline). Frase sem gravação de treino recebe −inf. Devolve uma lista
+    de vetores alinhados a `classes`.
+    """
+    from sklearn.neighbors import KNeighborsClassifier
+
+    final = modelo[-1] if hasattr(modelo, "steps") else modelo
+    X = np.asarray(X)
+    if not isinstance(final, KNeighborsClassifier):
+        return [_alinhar_probabilidades(classes, modelo.classes_, linha)
+                for linha in modelo.predict_proba(X)]
+    Xt = modelo[:-1].transform(X) if hasattr(modelo, "steps") else X
+    distancias, vizinhos = final.kneighbors(Xt, n_neighbors=final.n_samples_fit_)
+    rotulos_do_treino = final.classes_[final._y] if final._y.ndim == 1 else None
+    if rotulos_do_treino is None:
+        raise ValueError("kNN com saída múltipla não é usado neste estudo")
+    saida = []
+    for d, v in zip(distancias, vizinhos):
+        rot = rotulos_do_treino[v]
+        linha = np.full(len(classes), -np.inf)
+        for j, c in enumerate(classes):
+            m = rot == c
+            if m.any():
+                linha[j] = -float(d[m].min())
+        saida.append(linha)
+    return saida
+
+
 def _resultado(esquema, verdadeiros, predicoes, probabilidades, classes,
-               reportar_abstencao=False, empates_de_votos=None):
+               reportar_abstencao=False, empates_de_votos=None, notas_top3=None):
     """Empacota as métricas num dicionário JSON-compatível."""
     verdadeiros = [str(v) for v in verdadeiros]
     predicoes = [str(p) for p in predicoes]
     classes = list(classes)
     probabilidades = np.asarray(probabilidades, dtype=float)
+    # As predições-sentinela do Genérico (transcrição vazia, `SEM_CORRESPONDENCIA`; falha do
+    # transcritor, `FALHA_DO_TRANSCRITOR`) e a falha da escolha forçada chegam com o vetor todo
+    # zero, que seria lido como empate de todas as classes no topo e ganharia 1/K sem resposta
+    # nenhuma.
     from src.transcritor import FALHA_DO_TRANSCRITOR, SEM_CORRESPONDENCIA
     calados = marcar_sem_resposta(predicoes, classes)
     creditos = creditos_no_top1(verdadeiros, probabilidades, classes,
                                 sem_resposta=calados)
     n_aval = len(verdadeiros)
-    acuracia = float(np.mean(creditos)) if n_aval else 0.0
     matriz = matriz_de_confusao_esperada(verdadeiros, predicoes, probabilidades,
                                          classes, sem_resposta=calados)
 
+    # UAR e acurácia em aritmética exata a partir dos acertos (1, 0 ou 1/t), arredondadas uma
+    # vez só no fim: duas configurações com a mesma UAR exata têm o mesmo número, e o empate
+    # vai para a acurácia (campo 15), sem depender da ordem das frases na soma.
+    def _acuracia_de(valores):
+        return float(media_exata(acerto_exato(v, len(classes)) for v in valores))
+
     def _uar_de(valores):
-        return float(np.mean([
-            np.mean([v for rotulo, v in zip(verdadeiros, valores) if rotulo == classe])
-            for classe in sorted(set(verdadeiros))
-        ]))
+        # UAR (unweighted average recall), a métrica primária comum. A média inclui as classes
+        # que aparecem no conjunto avaliado; uma classe presente só no treino não tem recall
+        # observável aqui e não vira zero.
+        if not verdadeiros:
+            return float("nan")
+        exatos = [acerto_exato(v, len(classes)) for v in valores]
+        return float(media_exata(
+            media_exata(e for rotulo, e in zip(verdadeiros, exatos) if rotulo == classe)
+            for classe in sorted(set(verdadeiros))))
+
+    acuracia = _acuracia_de(creditos) if n_aval else 0.0
 
     uar = _uar_de(creditos)
     extra = {}
@@ -211,19 +324,23 @@ def _resultado(esquema, verdadeiros, predicoes, probabilidades, classes,
         extra["desempate_pelo_vizinho"] = _bloco_do_desempate(
             empates_de_votos, len(verdadeiros))
     if reportar_abstencao:
+        # Só reporte: `uar`/`acuracia`/`top3` abaixo não mudam; o número primário é sempre o de
+        # cobertura total.
         extra["abstencao"] = {
             "curva": curva_de_abstencao(verdadeiros, probabilidades, classes,
                                         sem_resposta=calados),
-            "escore": ("similaridade de texto (NÃO é probabilidade calibrada)"
+            "escore": ("similaridade de texto (não é probabilidade calibrada)"
                        if esquema == "transcricao" else "probabilidade do classificador"),
             "limiar_escolhido": None,
             "aviso": (
-                "Curva de reporte. O limiar NÃO foi escolhido — depende da "
-                "escolha do pesquisador responsável. E sobre frases-alvo apenas esta curva mostra "
-                "o CUSTO de se calar, não o ganho: o ganho exige gravações de "
-                "fala NÃO-ALVO."
+                "Curva de reporte. O limiar não foi escolhido. "
+                "E sobre frases-alvo apenas esta curva mostra "
+                "o custo de se calar, não o ganho: o ganho exige gravações de "
+                "fala não-alvo."
             ),
         }
+    # A taxa de empate sai junto de toda acurácia, para o leitor julgar quanto a política pesa.
+    # As sentinelas não são empate (não houve o que desempatar) e são contadas à parte.
     empatadas = empatadas_no_topo(probabilidades, classes, sem_resposta=calados)
     com_empate = [bool(g) for g in empatadas]
     com_a_verdadeira = [bool(g) and v in g for g, v in zip(empatadas, verdadeiros)]
@@ -232,26 +349,27 @@ def _resultado(esquema, verdadeiros, predicoes, probabilidades, classes,
             1 for p in predicoes if p == SEM_CORRESPONDENCIA)),
         "falha_do_transcritor": int(sum(
             1 for p in predicoes if p == FALHA_DO_TRANSCRITOR)),
-        "nota": ("Predições-sentinela: valem 0 no acerto e NÃO entram em "
+        "nota": ("Predições-sentinela: valem 0 no acerto e não entram em "
                  "n_empates, taxa_de_empate, empates_com_a_verdadeira_dentro "
                  "nem nas sensibilidades do empate."),
     }
+    # As duas regras extremas, em blocos separados e rotulados.
     pessimistas = [0.0 if g else c for c, g in zip(creditos, com_empate)]
     otimistas = [1.0 if dentro else c for c, dentro in zip(creditos, com_a_verdadeira)]
     sensibilidade_pessimista = {
-        "papel": ("SENSIBILIDADE — não decide nada. A regra do estudo é o "
+        "papel": ("sensibilidade, não decide nada. A regra do estudo é o "
                   "crédito 1/t no empate"),
-        "acuracia": float(np.mean(pessimistas)) if n_aval else 0.0,
+        "acuracia": _acuracia_de(pessimistas) if n_aval else 0.0,
         "uar": _uar_de(pessimistas),
-        "nota": ("LIMITE INFERIOR: empate conta como erro, mesmo com o rótulo "
+        "nota": ("limite inferior: empate conta como erro, mesmo com o rótulo "
                  "verdadeiro entre as empatadas"),
     }
     sensibilidade_otimista = {
-        "papel": ("SENSIBILIDADE — não decide nada. A regra do estudo é o "
+        "papel": ("sensibilidade, não decide nada. A regra do estudo é o "
                   "crédito 1/t no empate"),
-        "acuracia": float(np.mean(otimistas)) if n_aval else 0.0,
+        "acuracia": _acuracia_de(otimistas) if n_aval else 0.0,
         "uar": _uar_de(otimistas),
-        "nota": ("LIMITE SUPERIOR: supõe que todo empate com o rótulo "
+        "nota": ("limite superior: supõe que todo empate com o rótulo "
                  "verdadeiro dentro seria resolvido a favor dele"),
     }
     return {
@@ -260,7 +378,9 @@ def _resultado(esquema, verdadeiros, predicoes, probabilidades, classes,
         "classes": [str(c) for c in classes],
         "acuracia": acuracia,
         "uar": uar,
-        "top3": float(taxa_topk(verdadeiros, probabilidades, classes, k=3)),
+        "top3": float(taxa_topk(verdadeiros,
+                                probabilidades if notas_top3 is None else notas_top3,
+                                classes, k=3)),
         "regra_do_empate": ("crédito 1/t: com t frases empatadas no topo, a "
                             "gravação vale 1/t se a verdadeira está entre elas "
                             "e 0 se não está"),
@@ -273,18 +393,29 @@ def _resultado(esquema, verdadeiros, predicoes, probabilidades, classes,
         "matriz_confusao": matriz.tolist(),
         "verdadeiros": verdadeiros,
         "predicoes": predicoes,
+        # O acerto por gravação que a acurácia e a UAR acima já usaram (1, 0 ou 1/t), e as
+        # classes empatadas no topo de cada gravação.
         "acertos": [float(c) for c in creditos],
         "empatadas_no_topo": empatadas,
         **extra,
     }
 
 
+# ----------------------------------------------------------------------------
+# abstenção: desligada por padrão; só descreve
+# ----------------------------------------------------------------------------
 LIMIARES_DE_ABSTENCAO = (0.0, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9)
 
 
 def curva_de_abstencao(verdadeiros, probabilidades, classes,
                        limiares=LIMIARES_DE_ABSTENCAO, sem_resposta=None):
-    """Cobertura × acerto quando o sistema pode se calar."""
+    """Cobertura × acerto quando o sistema pode se calar.
+
+    O sistema sempre responde: o casamento devolve sempre a frase mais próxima e o
+    classificador sempre um vizinho. Num auxílio de comunicação doméstico, quase tudo que o
+    microfone ouve não é frase-alvo; a curva mostra quanto cada condição acerta quando pode
+    deixar de responder.
+    """
     verdadeiros = [str(v) for v in verdadeiros]
     probabilidades = np.asarray(probabilidades, dtype=float)
     if probabilidades.size == 0:
@@ -325,8 +456,16 @@ def curva_de_abstencao(verdadeiros, probabilidades, classes,
         })
     return curva
 
+
+# ----------------------------------------------------------------------------
+# avaliação
+# ----------------------------------------------------------------------------
 def avaliar_loo(classificador, X, rotulos):
-    """Leave-one-out: treina em n-1 gravações, testa na restante, n vezes."""
+    """Leave-one-out: treina em n-1 gravações, testa na restante, n vezes.
+
+    O `classificador` recebido não é treinado: cada dobra usa um clone novo. Retorna o
+    dicionário de métricas de _resultado (esquema "loo").
+    """
     X = np.asarray(X)
     rotulos = [str(r) for r in rotulos]
     n = len(rotulos)
@@ -341,7 +480,7 @@ def avaliar_loo(classificador, X, rotulos):
     classes = sorted(set(rotulos))
     if len(classes) < 2:
         raise ValueError(
-            "A avaliação precisa de pelo menos 2 intenções diferentes; há apenas "
+            "A avaliação precisa de pelo menos 2 frases diferentes; há apenas "
             "{!r}. Um classificador de uma classe só não discrimina nada.".format(classes[0])
         )
 
@@ -351,16 +490,16 @@ def avaliar_loo(classificador, X, rotulos):
         mascara = np.ones(n, dtype=bool)
         mascara[i] = False
 
-        modelo = clone(classificador)
+        modelo = clone(classificador)  # dobra nova, modelo novo, sem memória
         try:
             modelo.fit(X[mascara], np.asarray(rotulos, dtype=object)[mascara])
         except ValueError as erro:
             contagem = {classe: rotulos.count(classe) for classe in classes}
             raise ValueError(
-                "A dobra {} do LOO falhou ao treinar. Contagem por intenção: {}. "
-                "Isso costuma acontecer quando uma intenção tem 1 única gravação "
+                "A dobra {} do LOO falhou ao treinar. Contagem por frase: {}. "
+                "Isso costuma acontecer quando uma frase tem 1 única gravação "
                 "e o classificador exige 2+ classes no treino (ex.: regressão "
-                "logística) — grave mais exemplos dessa intenção ou use kNN. "
+                "logística), grave mais exemplos dessa frase ou use kNN. "
                 "Erro original: {}".format(i, contagem, erro)
             ) from erro
 
@@ -388,15 +527,15 @@ def avaliar_loso(classificador, X, rotulos, sessoes):
     if len(sessoes) != n:
         raise ValueError(
             "Quantidade de sessões ({}) difere da de gravações ({}). O vetor de "
-            "sessões precisa estar na MESMA ordem das gravações.".format(len(sessoes), n)
+            "sessões precisa estar na mesma ordem das gravações.".format(len(sessoes), n)
         )
 
     distintas = sorted(set(sessoes))
     if len(distintas) < 2:
         raise ValueError(
-            "O LOSO precisa de pelo menos 2 sessões DIFERENTES entre as gravações "
+            "O LOSO precisa de pelo menos 2 sessões diferentes entre as gravações "
             "avaliadas; há {} ({!r}). Não se deixa uma sessão de fora de um "
-            "conjunto que tem uma sessão só — é aritmeticamente impossível, não é "
+            "conjunto que tem uma sessão só, é aritmeticamente impossível, não é "
             "falta de implementação. Grave em outro dia/ambiente e registre a "
             "sessão (campo `sessao` do sidecar) antes de usar "
             "este esquema.".format(
@@ -407,14 +546,14 @@ def avaliar_loso(classificador, X, rotulos, sessoes):
     classes = sorted(set(rotulos))
     if len(classes) < 2:
         raise ValueError(
-            "A avaliação precisa de pelo menos 2 intenções diferentes; há apenas "
+            "A avaliação precisa de pelo menos 2 frases diferentes; há apenas "
             "{!r}. Um classificador de uma classe só não discrimina nada.".format(classes[0])
         )
 
     rotulos_np = np.asarray(rotulos, dtype=object)
     sessoes_np = np.asarray(sessoes, dtype=object)
 
-    predicoes, probabilidades, verdadeiros = [], [], []
+    predicoes, probabilidades, verdadeiros, notas_top3 = [], [], [], []
     empates = None
     for sessao in distintas:
         fora = sessoes_np == sessao
@@ -422,44 +561,42 @@ def avaliar_loso(classificador, X, rotulos, sessoes):
         n_treino = int(dentro.sum())
         if n_treino == 0:
             raise ValueError(
-                "A dobra da sessão {!r} deixaria o treino VAZIO — todas as "
+                "A dobra da sessão {!r} deixaria o treino vazio, todas as "
                 "gravações são dessa sessão.".format(sessao)
             )
 
         classes_treino = sorted(set(rotulos_np[dentro]))
         if len(classes_treino) < 2:
             raise ValueError(
-                "Ao deixar a sessão {!r} de fora, o treino fica com uma intenção só "
-                "({!r}). Isso quer dizer que as intenções não estão distribuídas "
-                "entre as sessões: cada sessão gravou intenções diferentes. O LOSO "
-                "não é aplicável a esse desenho — cada sessão precisa conter "
-                "TODAS as intenções.".format(sessao, classes_treino[0])
+                "Ao deixar a sessão {!r} de fora, o treino fica com uma frase só "
+                "({!r}). Isso quer dizer que as frases não estão distribuídas "
+                "entre as sessões: cada sessão gravou frases diferentes. O LOSO "
+                "não é aplicável a esse desenho, cada sessão precisa conter "
+                "todas as frases.".format(sessao, classes_treino[0])
             )
 
         _validar_knn_para_n(classificador, n_treino)
 
-        modelo = clone(classificador)
+        modelo = clone(classificador)  # dobra nova, modelo novo, sem memória
         try:
             modelo.fit(X[dentro], rotulos_np[dentro])
         except ValueError as erro:
             contagem = {c: list(rotulos_np[dentro]).count(c) for c in classes_treino}
             raise ValueError(
-                "A dobra da sessão {!r} falhou ao treinar. Contagem por intenção no "
+                "A dobra da sessão {!r} falhou ao treinar. Contagem por frase no "
                 "treino: {}. Erro original: {}".format(sessao, contagem, erro)
             ) from erro
 
-        for indice in np.flatnonzero(fora):
-            predicoes.append(modelo.predict(X[indice : indice + 1])[0])
-            probabilidades.append(
-                _alinhar_probabilidades(
-                    classes, modelo.classes_, modelo.predict_proba(X[indice : indice + 1])[0]
-                )
-            )
-            verdadeiros.append(rotulos[indice])
+        indices_fora = np.flatnonzero(fora)
+        predicoes.extend(modelo.predict(X[indices_fora]))
+        probabilidades.extend(_alinhar_probabilidades(classes, modelo.classes_, linha)
+                              for linha in modelo.predict_proba(X[indices_fora]))
+        verdadeiros.extend(rotulos[i] for i in indices_fora)
+        notas_top3.extend(notas_do_top3(modelo, X[indices_fora], classes))
         empates = _juntar_empates(empates, _empates_de_votos(modelo, X[fora]))
 
     resultado = _resultado("loso", verdadeiros, predicoes, probabilidades, classes,
-                           empates_de_votos=empates)
+                           empates_de_votos=empates, notas_top3=notas_top3)
     resultado["n_sessoes"] = len(distintas)
     resultado["sessoes"] = distintas
     return resultado
@@ -467,21 +604,27 @@ def avaliar_loso(classificador, X, rotulos, sessoes):
 
 def avaliar_entre_os_outros(classificador, X, rotulos, pessoas, agregacao="agrupada",
                             treino_da_dobra=None):
-    """Seleção do Entre-pessoas sem o alvo."""
+    """Seleção do Entre-pessoas sem o alvo.
+
+    Recebe só as gravações de treino dos outros participantes do grupo do alvo. Deixa uma pessoa
+    inteira de fora por vez, treina nas demais e prevê a que ficou de fora. Nenhum rótulo nem
+    gravação do alvo entra aqui: se a camada/classificador do Entre-pessoas fosse escolhida pela
+    UAR nas gravações de treino rotuladas do próprio alvo, o controle ficaria adaptado à pessoa.
+    """
     X = np.asarray(X)
     rotulos = [str(r) for r in rotulos]
     pessoas = [str(p) for p in pessoas]
     n = len(rotulos)
     if X.shape[0] != n or len(pessoas) != n:
         raise ValueError(
-            "Embeddings ({}), rótulos ({}) e pessoas ({}) descrevem as MESMAS "
+            "Embeddings ({}), rótulos ({}) e pessoas ({}) descrevem as mesmas "
             "gravações e precisam do mesmo comprimento.".format(X.shape[0], n, len(pessoas))
         )
 
     distintas = sorted(set(pessoas))
     if len(distintas) < 2:
         raise ValueError(
-            "A seleção do Entre-pessoas sem o alvo deixa uma OUTRA pessoa "
+            "A seleção do Entre-pessoas sem o alvo deixa uma outra pessoa "
             "de fora por vez e precisa de pelo menos 2 outras pessoas do grupo; "
             "há {} ({!r}).".format(len(distintas), distintas)
         )
@@ -489,14 +632,14 @@ def avaliar_entre_os_outros(classificador, X, rotulos, pessoas, agregacao="agrup
     classes = sorted(set(rotulos))
     if len(classes) < 2:
         raise ValueError(
-            "A avaliação precisa de pelo menos 2 intenções diferentes; há apenas "
+            "A avaliação precisa de pelo menos 2 frases diferentes; há apenas "
             "{!r}. Um classificador de uma classe só não discrimina nada.".format(classes[0])
         )
 
     rotulos_np = np.asarray(rotulos, dtype=object)
     pessoas_np = np.asarray(pessoas, dtype=object)
 
-    predicoes, probabilidades, verdadeiros = [], [], []
+    predicoes, probabilidades, verdadeiros, notas_top3 = [], [], [], []
     empates = None
     for pessoa in distintas:
         fora = pessoas_np == pessoa
@@ -514,78 +657,88 @@ def avaliar_entre_os_outros(classificador, X, rotulos, pessoas, agregacao="agrup
         if len(classes_treino) < 2:
             raise ValueError(
                 "Ao deixar {!r} de fora, o treino da seleção do Entre-pessoas fica "
-                "com uma intenção só ({!r}).".format(pessoa, classes_treino)
+                "com uma frase só ({!r}).".format(pessoa, classes_treino)
             )
 
         _validar_knn_para_n(classificador, n_treino)
 
-        modelo = clone(classificador)
+        modelo = clone(classificador)  # dobra nova, modelo novo, sem memória
         try:
             modelo.fit(X[dentro], rotulos_np[dentro])
         except ValueError as erro:
             contagem = {c: list(rotulos_np[dentro]).count(c) for c in classes_treino}
             raise ValueError(
                 "A dobra que deixa {!r} de fora falhou ao treinar. Contagem por "
-                "intenção no treino: {}. Erro original: {}".format(pessoa, contagem, erro)
+                "frase no treino: {}. Erro original: {}".format(pessoa, contagem, erro)
             ) from erro
 
-        for indice in np.flatnonzero(fora):
-            predicoes.append(modelo.predict(X[indice : indice + 1])[0])
-            probabilidades.append(
-                _alinhar_probabilidades(
-                    classes, modelo.classes_, modelo.predict_proba(X[indice : indice + 1])[0]
-                )
-            )
-            verdadeiros.append(rotulos[indice])
+        # em lote: as previsões de cada linha não dependem das outras (o mesmo resultado da
+        # chamada linha a linha, sem o custo de uma busca por linha)
+        indices_fora = np.flatnonzero(fora)
+        predicoes.extend(modelo.predict(X[indices_fora]))
+        probabilidades.extend(_alinhar_probabilidades(classes, modelo.classes_, linha)
+                              for linha in modelo.predict_proba(X[indices_fora]))
+        verdadeiros.extend(rotulos[i] for i in indices_fora)
+        notas_top3.extend(notas_do_top3(modelo, X[indices_fora], classes))
         empates = _juntar_empates(empates, _empates_de_votos(modelo, X[fora]))
 
     resultado = _resultado("entre_os_outros", verdadeiros, predicoes, probabilidades,
-                           classes, empates_de_votos=empates)
+                           classes, empates_de_votos=empates, notas_top3=notas_top3)
     resultado["n_pessoas_da_selecao"] = len(distintas)
     resultado["pessoas_da_selecao"] = distintas
     if agregacao == "media_por_pessoa":
+        # Em verificação: a nota é a média das UARs de cada colega deixado de fora (a UAR dele:
+        # recall médio nas frases que ele tem). A UAR agrupada continua no resultado,
+        # rotulada.
         pessoa_de = [p for p in distintas for _ in range(int((pessoas_np == p).sum()))]
-        uars = {}
+        uars, exatas = {}, {}
         for p in distintas:
             idx = [i for i, q in enumerate(pessoa_de) if q == p]
             v = [verdadeiros[i] for i in idx]
             pr = [predicoes[i] for i in idx]
-            recalls = [np.mean([a == c for a, c in zip(pr, v) if c == classe])
-                       for classe in sorted(set(v))]
-            uars[p] = float(np.mean(recalls))
+            exatas[p] = media_exata(
+                media_exata(Fraction(int(a == c)) for a, c in zip(pr, v) if c == classe)
+                for classe in sorted(set(v)))
+            uars[p] = float(exatas[p])
         resultado["uar_agrupada"] = resultado["uar"]
         resultado["uar_por_pessoa"] = uars
-        resultado["uar"] = float(np.mean(list(uars.values())))
+        resultado["uar"] = float(media_exata(exatas.values()))
         resultado["agregacao_da_selecao"] = "media_por_pessoa"
     elif agregacao != "agrupada":
-        raise ValueError("agregacao desconhecida: {!r}".format(agregacao))
+        raise ValueError("agregação desconhecida: {!r}".format(agregacao))
     return resultado
 
 
 def avaliar_treino_teste(classificador, X_treino, y_treino, X_aval, y_aval,
-                         reportar_abstencao=False):
-    """Treina uma vez no conjunto de treino e avalia noutro conjunto disjunto."""
+                         reportar_abstencao=False, classes=None):
+    """Treina uma vez no conjunto de treino e avalia noutro conjunto disjunto.
+
+    É o esquema da condição 'entre_pessoas' (treino: outros participantes; avaliação: o
+    participante-alvo, o controle do estudo). Retorna métricas (esquema "treino_teste").
+    `classes` acrescenta ao universo as frases do conjunto de respostas que não estão no treino
+    nem na avaliação (campo 21); elas têm probabilidade zero e não são preditas.
+    """
     y_treino = [str(y) for y in y_treino]
     y_aval = [str(y) for y in y_aval]
     if not y_treino or not y_aval:
         raise ValueError("Treino e avaliação precisam ambos de ao menos 1 gravação.")
     if len(set(y_treino)) < 2:
         raise ValueError(
-            "O treino precisa de pelo menos 2 intenções diferentes; há apenas "
+            "O treino precisa de pelo menos 2 frases diferentes; há apenas "
             "{!r}. Um classificador de uma classe só não discrimina nada.".format(
                 sorted(set(y_treino))[0]
             )
         )
     _validar_knn_para_n(classificador, len(y_treino))
 
-    classes = sorted(set(y_treino) | set(y_aval))
+    classes = sorted(set(y_treino) | set(y_aval) | {str(c) for c in (classes or ())})
     modelo = clone(classificador)
     try:
         modelo.fit(np.asarray(X_treino), np.asarray(y_treino, dtype=object))
     except ValueError as erro:
         contagem = {classe: y_treino.count(classe) for classe in sorted(set(y_treino))}
         raise ValueError(
-            "O treino da condição falhou. Contagem por intenção no treino: {}. "
+            "O treino da condição falhou. Contagem por frase no treino: {}. "
             "Erro original: {}".format(contagem, erro)
         ) from erro
 
@@ -596,48 +749,23 @@ def avaliar_treino_teste(classificador, X_treino, y_treino, X_aval, y_aval,
     ]
     return _resultado("treino_teste", y_aval, predicoes, probabilidades, classes,
                       reportar_abstencao=reportar_abstencao,
-                      empates_de_votos=_empates_de_votos(modelo, np.asarray(X_aval)))
-
-
-def avaliar_so_pela_duracao(sinais_treino, y_treino, sinais_aval, y_aval, taxa):
-    """Linha de base de referência: decide a frase só pela duração da gravação."""
-    y_treino = [str(y) for y in y_treino]
-    y_aval = [str(y) for y in y_aval]
-    if not y_treino or not y_aval:
-        raise ValueError("Treino e avaliação precisam ambos de ao menos 1 gravação.")
-    if len(set(y_treino)) < 2:
-        raise ValueError(
-            "O treino precisa de pelo menos 2 intenções diferentes para a "
-            "referência só pela duração.")
-    if not taxa or taxa <= 0:
-        raise ValueError("Taxa de amostragem inválida: {!r}.".format(taxa))
-    d_treino = [len(np.asarray(s)) / float(taxa) for s in sinais_treino]
-    d_aval = [len(np.asarray(s)) / float(taxa) for s in sinais_aval]
-    classes_treino = sorted(set(y_treino))
-    mediana = {c: float(np.median([d for d, y in zip(d_treino, y_treino) if y == c]))
-               for c in classes_treino}
-    classes = sorted(set(y_treino) | set(y_aval))
-    probabilidades, predicoes = [], []
-    for d in d_aval:
-        pont = np.array([1.0 / (1.0 + abs(d - mediana[c])) if c in mediana else 0.0
-                         for c in classes])
-        probabilidades.append(pont / pont.sum())
-        predicoes.append(classes[int(np.argmax(pont))])
-    saida = _resultado("so_pela_duracao", y_aval, predicoes, probabilidades, classes)
-    saida["mediana_da_duracao_no_treino_s"] = mediana
-    saida["papel"] = ("referencia descritiva: sem veredito, fora da "
-                      "H1 e dos contrastes")
-    return saida
+                      empates_de_votos=_empates_de_votos(modelo, np.asarray(X_aval)),
+                      notas_top3=notas_do_top3(modelo, np.asarray(X_aval), classes))
 
 
 def avaliar_transcricao(sinais, rotulos, frases_alvo, transcritor, taxa,
-                        reportar_abstencao=False, regua=None):
-    from src.transcritor import (
-        FALHA_DO_TRANSCRITOR, REGUA_PADRAO, SEM_CORRESPONDENCIA,
-        casar_com_frase_alvo, taxa_de_erro_de_palavra,
-    )
+                        reportar_abstencao=False):
+    """Avalia o caminho do genérico: transcreve cada gravação e casa o texto com a frase-alvo mais
+    próxima do conjunto fechado (src/transcritor.py).
 
-    regua = REGUA_PADRAO if regua is None else regua
+    Não há treino nem classificador: a referência são as frases-alvo escritas. As
+    "probabilidades" reportadas são as similaridades de texto do casamento, alinhadas às
+    classes: medida de proximidade determinística, não probabilidade calibrada.
+    """
+    from src.transcritor import (
+        FALHA_DO_TRANSCRITOR, SEM_CORRESPONDENCIA,
+        casar_com_frase_alvo, contagem_de_erros, taxa_de_erro_de_palavra, taxas_somadas,
+    )
 
     rotulos = [str(r) for r in rotulos]
     if not rotulos:
@@ -650,19 +778,25 @@ def avaliar_transcricao(sinais, rotulos, frases_alvo, transcritor, taxa,
         )
     if len(set(rotulos)) < 2:
         raise ValueError(
-            "A avaliação precisa de pelo menos 2 intenções diferentes; há apenas "
-            "{!r}. Uma condição avaliada numa única intenção não discrimina "
+            "A avaliação precisa de pelo menos 2 frases diferentes; há apenas "
+            "{!r}. Uma condição avaliada numa única frase não discrimina "
             "nada.".format(sorted(set(rotulos))[0])
         )
 
+    # a matriz de confusão cobre o conjunto fechado inteiro: o casamento pode devolver qualquer
+    # frase-alvo, não só as presentes na avaliação. As três condições precisam do mesmo universo
+    # de classes, e `_validar_resultado_comum` recusa universos diferentes.
     classes = sorted(set(rotulos) | set(str(r) for r in frases_alvo))
     predicoes, probabilidades = [], []
     transcricoes, similaridades, rankings, wers = [], [], [], []
+    contagens = []
     falhas = []
     for indice, (sinal, rotulo_verdadeiro) in enumerate(zip(sinais, rotulos)):
         transcreveu, texto, motivos = _transcrever_com_repeticao(
             transcritor, sinal, taxa)
         if not transcreveu:
+            # Falha persistente = erro do Genérico nesta gravação; o participante continua. A
+            # sentinela fica fora das classes, e `_resultado` dá 0 a ela (não é empate).
             falhas.append({
                 "indice": indice,
                 "tentativas": len(motivos),
@@ -682,20 +816,25 @@ def avaliar_transcricao(sinais, rotulos, frases_alvo, transcritor, taxa,
             continue
         if not isinstance(texto, str):
             raise ValueError(
-                "O transcritor devolveu {!r} — o contrato é "
+                "O transcritor devolveu {!r}, o contrato é "
                 "transcrever(sinal, taxa) -> str (texto, possivelmente "
                 "vazio).".format(texto)
             )
-        predicao, similaridade, ranking = casar_com_frase_alvo(
-            texto, frases_alvo, regua=regua
-        )
+        predicao, similaridade, ranking = casar_com_frase_alvo(texto, frases_alvo)
+        # WER: diagnóstico do Genérico, contra a frase que era para ter sido dita, não contra a
+        # que o casamento escolheu.
         wers.append(taxa_de_erro_de_palavra(
             frases_alvo.get(str(rotulo_verdadeiro), ""), texto
         ))
+        contagens.append(contagem_de_erros(
+            frases_alvo.get(str(rotulo_verdadeiro), ""), texto))
         predicoes.append(predicao)
         transcricoes.append(texto)
         similaridades.append(float(similaridade))
         rankings.append([[rotulo, float(s)] for rotulo, s in ranking])
+        # a sentinela sai do vetor de probabilidades junto com as classes: o que sobra é tudo
+        # zero, e `_resultado` reconhece a predição-sentinela e dá 0 a ela, que é o
+        # comportamento desejado para "não houve o que casar".
         do_universo = [(r, s) for r, s in ranking if r != SEM_CORRESPONDENCIA]
         probabilidades.append(
             _alinhar_probabilidades(
@@ -704,6 +843,9 @@ def avaliar_transcricao(sinais, rotulos, frases_alvo, transcritor, taxa,
         )
 
     if falhas and len(falhas) == len(rotulos):
+        # Pane total: nenhuma gravação chegou a ser reconhecida. O Genérico fica indisponível
+        # para esta pessoa (quem chama registra o motivo); contar tudo como erro daria UAR zero
+        # e um ganho que o reconhecimento não produziu.
         tipos = sorted({t for f in falhas for t in f["tipos"]})
         resumos = sorted({m.split(" Log:")[0]
                           for f in falhas for m in f["detalhe_protegido"]})
@@ -717,35 +859,63 @@ def avaliar_transcricao(sinais, rotulos, frases_alvo, transcritor, taxa,
             "Falhas (sem o log): {}".format(
                 len(rotulos), ", ".join(tipos), " | ".join(resumos[:3])))
 
+    # o crédito 1/t no empate vale para todos os esquemas, dentro de _resultado; esta condição
+    # segue a regra comum às três.
     resultado = _resultado("transcricao", rotulos, predicoes, probabilidades, classes,
                            reportar_abstencao=reportar_abstencao)
+    # auditoria: transcrição intermediária, similaridade do vencedor e o ranking completo do
+    # casamento, por gravação: a evidência de por que casou onde casou (empate alfabético fica
+    # distinguível de casamento confiante).
     resultado["transcricoes"] = transcricoes
     resultado["similaridades"] = similaridades
+    # Quantas gravações o transcritor devolveu vazias. Elas contam como erro e não aparecem na
+    # matriz (a sentinela está fora das classes); este campo existe para que não sumam.
     resultado["sem_correspondencia"] = int(
         sum(1 for p in predicoes if p == SEM_CORRESPONDENCIA)
     )
     resultado["rankings"] = rankings
+    # As falhas do transcritor, contadas.
     resultado["n_falhas_do_transcritor"] = len(falhas)
     resultado["falhas_do_transcritor"] = falhas
+    # WER: diagnóstico da transcrição do Genérico; não entra no ganho (campo 16).
     medidos = [w for w in wers if w is not None]
+    somadas = taxas_somadas(contagens)
     resultado["wer"] = {
+        # campo 16: erros somados sobre o total de palavras das frases pedidas, com o jiwer, e
+        # a fração de transcrições iguais à frase pedida
+        "somada": somadas["wer"],
+        "fracao_igual_a_frase_pedida": somadas["fracao_igual_a_frase_pedida"],
+        "contagens": {k: somadas[k] for k in (
+            "erros_de_palavra", "palavras", "iguais_a_frase_pedida", "gravacoes",
+            "sem_referencia")},
+        "falhas_do_transcritor_fora": len(falhas),
+        # a média por gravação continua calculada, rotulada: não é a do registro
         "media": float(np.mean(medidos)) if medidos else None,
+        "media_papel": "não registrada: média por gravação; o campo 16 registra a soma",
         "por_gravacao": wers,
-        "regua_do_casamento": regua,
         "aviso": (
-            "Diagnóstico do Genérico — não é métrica comum, não entra em "
+            "Diagnóstico do Genérico, não é métrica comum, não entra em "
             "ganho e não se compara com a UAR das outras condições."
         ),
     }
     return resultado
 
 
+# Pane do programa: roda de novo e, se persistir, conta como erro. Duas tentativas = a original
+# + uma repetição.
 TENTATIVAS_DO_TRANSCRITOR = 2
 
+# O que conta como falha do transcritor: os modos de falha declarados de `TranscritorWhisperX`:
+# RuntimeError (a ponte caiu, não respondeu, saiu do protocolo), ValueError (rejeitou o áudio) e
+# OSError (pipe quebrado, processo que não sobe).
 FALHAS_DO_TRANSCRITOR = (RuntimeError, ValueError, OSError)
 
 
 def _transcrever_com_repeticao(transcritor, sinal, taxa):
+    """`(True, texto, [])` no sucesso; `(False, None, [(tipo, mensagem), ...])` se falhou em todas
+    as `TENTATIVAS_DO_TRANSCRITOR`. O sucesso é um booleano à parte: um transcritor que devolve
+    `None` violou o contrato (erro de código, levanta adiante), não "falhou numa gravação".
+    """
     motivos = []
     for _ in range(TENTATIVAS_DO_TRANSCRITOR):
         try:
@@ -756,14 +926,20 @@ def _transcrever_com_repeticao(transcritor, sinal, taxa):
 
 
 def avaliar_preparo(preparo, classificador=None):
-    """Porta única: recebe o preparo de uma condição (conditions.py) e avalia."""
-    if preparo["esquema"] == "loo":
-        resultado = avaliar_loo(classificador, preparo["X"], preparo["y"])
-    elif preparo["esquema"] == "loso":
+    """Porta única: recebe o preparo de uma condição (conditions.py) e avalia.
+
+    Despacha pelo esquema declarado no preparo: "loso" (personalizado: deixa uma sessão de
+    treino inteira de fora); "entre_os_outros" (entre_pessoas na seleção: cada outro
+    participante do grupo sai uma vez, sem o alvo), "treino_teste" (treina num conjunto e
+    avalia em outro) ou "transcricao" (generico; não usa classificador). O resultado carrega
+    condição e alvo junto.
+    """
+    if preparo["esquema"] == "loso":
         resultado = avaliar_loso(
             classificador, preparo["X"], preparo["y"], preparo["sessoes"]
         )
     elif preparo["esquema"] == "entre_os_outros":
+        # Seleção do Entre-pessoas só com os outros participantes.
         resultado = avaliar_entre_os_outros(
             classificador, preparo["X"], preparo["y"], preparo["pessoas"],
             agregacao=preparo.get("agregacao", "agrupada"),
@@ -792,6 +968,9 @@ def avaliar_preparo(preparo, classificador=None):
     return resultado
 
 
+# ----------------------------------------------------------------------------
+# figura e gravação rastreável
+# ----------------------------------------------------------------------------
 def _rotulo_da_celula(valor):
     """Inteiro sem casas; fração com duas casas."""
     return ("{:d}".format(int(round(valor))) if abs(valor - round(valor)) < 1e-9
@@ -799,7 +978,11 @@ def _rotulo_da_celula(valor):
 
 
 def figura_matriz_confusao(matriz, classes, caminho):
-    """Grava a matriz de confusão como figura (contagens anotadas, PT-BR)."""
+    """Grava a matriz de confusão como figura (contagens anotadas, PT-BR).
+
+    A célula pode ter fração (o empate soma 1/t em cada empatada); inteiro sai sem casas e
+    fração sai com duas, para que meio acerto não vire zero na figura.
+    """
     matriz = np.asarray(matriz, dtype=float)
     figura, eixo = plt.subplots(figsize=(1.2 * len(classes) + 3, 1.0 * len(classes) + 2.5))
     imagem = eixo.imshow(matriz, cmap="Blues")
@@ -807,8 +990,8 @@ def figura_matriz_confusao(matriz, classes, caminho):
 
     eixo.set_xticks(range(len(classes)), classes, rotation=45, ha="right")
     eixo.set_yticks(range(len(classes)), classes)
-    eixo.set_xlabel("Intenção prevista")
-    eixo.set_ylabel("Intenção verdadeira")
+    eixo.set_xlabel("Frase prevista")
+    eixo.set_ylabel("Frase verdadeira")
     eixo.set_title("Matriz de confusão")
 
     limiar = matriz.max() / 2 if matriz.max() > 0 else 0.5
@@ -838,7 +1021,7 @@ def criar_pasta_resultados(config, nome=None):
     nome_base = timestamp + ("_" + nome if nome else "")
     pasta = base / nome_base
     contador = 1
-    while pasta.exists():
+    while pasta.exists():  # duas gravações no mesmo segundo não se atropelam
         pasta = base / "{}_{}".format(nome_base, contador)
         contador += 1
     pasta.mkdir(parents=True)
@@ -850,18 +1033,4 @@ def gravar_config_usado(config, pasta):
     with open(pasta / "config_usado.yaml", "w", encoding="utf-8") as arquivo:
         yaml.safe_dump(config, arquivo, allow_unicode=True, sort_keys=False)
 
-
-def gravar_resultados(config, resultado, metadados=None, nome=None):
-    """Cria results/<timestamp>[_nome]/ com config + métricas + figura."""
-    pasta = criar_pasta_resultados(config, nome)
-    gravar_config_usado(config, pasta)
-
-    conteudo = {"metadados": metadados or {}, **resultado}
-    with open(pasta / "metricas.json", "w", encoding="utf-8") as arquivo:
-        json.dump(conteudo, arquivo, ensure_ascii=False, indent=2)
-
-    figura_matriz_confusao(
-        resultado["matriz_confusao"], resultado["classes"], pasta / "matriz_confusao.png"
-    )
-    return pasta
 

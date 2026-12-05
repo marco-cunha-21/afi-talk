@@ -1,20 +1,31 @@
-"""Medida de inconsistência: variação de duração e de intensidade entre repetições."""
+"""Variação de duração e de intensidade entre as repetições de um bloco (campo 17).
+
+O índice de variabilidade remove o volume e a duração total das repetições; essa variação
+é relatada à parte, só como descrição, nas mesmas repetições do bloco.
+
+- duração de uma repetição: amostras do trecho depois do corte das pontas silenciosas,
+  dividido pela taxa; entre repetições, o coeficiente de variação e o desvio em segundos;
+- intensidade: nível RMS do trecho em dBFS (não dB SPL), antes da normalização de volume;
+  entre repetições, o desvio-padrão em dB.
+
+O divisor do desvio é o do índice (`inconsistencia.ddof`).
+"""
 from __future__ import annotations
 
 from pathlib import Path
 
 import numpy as np
 
+# evita log de zero
 RMS_MINIMO = 1e-12
 
 AVISO_DESCRITIVO = (
-    "DESCRITIVO: publicado ao lado do STI, sem hipótese nem "
-    "veredito. Intensidade em dBFS (não dB SPL), antes da normalização de "
-    "volume; CV da duração e desvio em dB são escolha PROVISÓRIA."
-)
+    "descritivo: relatado ao lado do índice, sem teste. Intensidade em dBFS (não dB SPL), "
+    "antes da normalização de volume.")
 
 
 def _carregar_sem_normalizar(item, config):
+    """Uma repetição sem a normalização de volume (caminho de arquivo ou sinal)."""
     if isinstance(item, (str, Path)):
         from src.preprocess import preprocessar_arquivo
 
@@ -23,7 +34,7 @@ def _carregar_sem_normalizar(item, config):
     sinal = np.asarray(item, dtype=np.float64)
     if sinal.ndim != 1 or sinal.size == 0 or not np.isfinite(sinal).all():
         raise ValueError(
-            "Uma repetição não é sinal mono 1-D finito e não vazio — corrija a "
+            "Uma repetição não é sinal mono 1-D finito e não vazio, corrija a "
             "gravação antes de medir duração e intensidade."
         )
     return sinal
@@ -41,12 +52,15 @@ def medidas_da_repeticao(item, config):
 
 
 def variacao_da_frase(lista_de_audios, config):
-    """Variação de duração e de intensidade entre as N repetições de uma frase."""
+    """Variação de duração e de intensidade entre as N repetições de uma frase.
+
+    Recusa menos de duas repetições ou N não maior que `inconsistencia.ddof`.
+    """
     n = len(lista_de_audios)
     ddof = int(config["inconsistencia"]["ddof"])
     if n < 2 or ddof >= n:
         raise ValueError(
-            "A variação entre repetições exige 2+ gravações da MESMA frase (e "
+            "A variação entre repetições exige 2+ gravações da mesma frase (e "
             "mais do que inconsistencia.ddof={}); veio {}.".format(ddof, n)
         )
     medidas = [medidas_da_repeticao(item, config) for item in lista_de_audios]
@@ -64,7 +78,7 @@ def variacao_da_frase(lista_de_audios, config):
 
 
 def variacao_por_frase(gravacoes_por_frase, config):
-    """`{frase: variacao_da_frase(...)}` — mesma entrada de `stis_por_frase`."""
+    """`{frase: variacao_da_frase(...)}`, mesma entrada de `stis_por_frase`."""
     if not gravacoes_por_frase:
         raise ValueError("Não há frases para medir a variação (dict vazio).")
     return {frase: variacao_da_frase(gravacoes_por_frase[frase], config)
@@ -72,14 +86,14 @@ def variacao_por_frase(gravacoes_por_frase, config):
 
 
 def agregar_variacao(por_frase, config):
-    """Índice do participante das duas medidas, pelo método do STI (`inconsistencia.agregacao`), extensão provisória."""
+    """A variação do participante: `inconsistencia.agregacao` (mediana) das frases."""
     if not por_frase:
         raise ValueError("Não há frases para agregar a variação (dict vazio).")
     metodo = config["inconsistencia"]["agregacao"]
     funcoes = {"media": np.mean, "mediana": np.median}
     if metodo not in funcoes:
         raise ValueError(
-            "Método de agregação desconhecido: {!r} — use 'media' ou 'mediana' "
+            "Método de agregação desconhecido: {!r}, use 'media' ou 'mediana' "
             "(inconsistencia.agregacao).".format(metodo))
     f = funcoes[metodo]
     return {
@@ -90,4 +104,3 @@ def agregar_variacao(por_frase, config):
         "n_frases": len(por_frase),
         "aviso": AVISO_DESCRITIVO,
     }
-

@@ -1,82 +1,82 @@
-"""Medida de inconsistência, agregação: dos STIs por frase ao índice do participante."""
+"""Do banco ao índice de cada frase: as repetições do bloco válido e o índice delas.
+
+As gravações de consistência são lidas dos sidecars do banco, e não dos nomes de arquivo.
+O bloco de cada frase é decidido por `inconsistencia.blocos.bloco_da_frase`, com as
+gravações que a leitura do banco não excluiu (campo 21) contadas como válidas.
+"""
 from __future__ import annotations
 
-import numpy as np
+from datetime import datetime
 
+from inconsistencia.blocos import bloco_da_frase
 from inconsistencia.sti import calcular_sti
 
+MOTIVO_SEM_BLOCO_VALIDO = "nenhuma frase com bloco de consistência válido"
 
-def gravacoes_de_consistencia(config, pessoa):
-    """Gravações do conjunto de consistência de uma pessoa, por frase."""
-    from src.io_store import listar_exemplos
 
-    por_frase = {}
-    for exemplo in listar_exemplos(config, pessoa):
-        if exemplo["conjunto"] == "consistencia":
-            por_frase.setdefault(exemplo["rotulo"], []).append(exemplo["caminho"])
-    if not por_frase:
+def _dia(carimbo):
+    """A data (AAAA-MM-DD) de um carimbo ISO do banco, ou None."""
+    if not carimbo:
+        return None
+    try:
+        return datetime.fromisoformat(str(carimbo)).date().isoformat()
+    except ValueError:
+        return None
+
+
+def blocos_de_consistencia_do_banco(config, pessoa):
+    """`{frase: decisão}` de `bloco_da_frase`, com `caminhos` das repetições do bloco.
+
+    Os imports são locais para o pacote `inconsistencia` continuar importável sem o resto
+    do sistema.
+    """
+    from src.io_store import carregar_banco_de_sinais, listar_exemplos
+
+    exemplos = [e for e in listar_exemplos(config, pessoa) if e["conjunto"] == "consistencia"]
+    if not exemplos:
         raise ValueError(
-            "Nenhuma gravação de {!r} está no conjunto 'consistencia' — o "
-            "STI lê SOMENTE esse conjunto (marque gravações como "
-            "'consistencia' ao salvá-las no banco).".format(pessoa)
-        )
+            "Nenhuma gravação de {!r} está no conjunto 'consistencia'.".format(pessoa))
+    validas = set(carregar_banco_de_sinais(config, [pessoa])[pessoa]["arquivos"])
+    por_frase, caminho = {}, {}
+    for e in exemplos:
+        nome = e["caminho"].name
+        caminho[nome] = e["caminho"]
+        por_frase.setdefault(str(e["rotulo"]), []).append(
+            {"arquivo": nome, "sessao": e["sessao"], "dia": _dia(e.get("gravado_em")),
+             "valida": nome in validas})
+    blocos = {}
+    for frase in sorted(por_frase):
+        decisao = bloco_da_frase(por_frase[frase])
+        decisao["caminhos"] = [caminho[a] for a in decisao["arquivos"]]
+        blocos[frase] = decisao
+    return blocos
+
+
+def gravacoes_de_consistencia(config, pessoa, blocos=None):
+    """`{frase: [caminhos]}`: as repetições válidas do bloco de cada frase com índice."""
+    if blocos is None:
+        blocos = blocos_de_consistencia_do_banco(config, pessoa)
+    por_frase = {frase: list(b["caminhos"]) for frase, b in blocos.items() if b["tem_indice"]}
+    if not por_frase:
+        raise ValueError("{}: {}".format(pessoa, MOTIVO_SEM_BLOCO_VALIDO))
     return por_frase
 
 
 def stis_por_frase(gravacoes_por_frase, config):
-    """Calcula o STI de cada frase: {frase: {"sti", "n_repeticoes"}}."""
+    """O índice de cada frase: `{frase: {"sti", "n_repeticoes"}}`.
+
+    O número de repetições sai ao lado do índice (campo 17). O índice precisa de duas ou
+    mais repetições; quem aplica o mínimo de seis do bloco é `bloco_da_frase`.
+    """
     if not gravacoes_por_frase:
-        raise ValueError("Não há frases para calcular o STI (dict vazio).")
+        raise ValueError("Não há frases para calcular o índice (dict vazio).")
     resultado = {}
     for frase in sorted(gravacoes_por_frase):
         gravacoes = gravacoes_por_frase[frase]
         if len(gravacoes) < 2:
             raise ValueError(
-                "A frase {!r} tem {} gravação(ões) no conjunto de "
-                "consistência — o STI exige 2+ repetições da mesma frase. "
-                "Grave mais repetições ou deixe a frase fora desta análise "
-                "explicitamente.".format(frase, len(gravacoes))
-            )
-        resultado[frase] = {
-            "sti": calcular_sti(gravacoes, config),
-            "n_repeticoes": len(gravacoes),
-        }
+                "A frase {!r} tem {} gravação(ões); o índice exige duas ou mais repetições "
+                "da mesma frase.".format(frase, len(gravacoes)))
+        resultado[frase] = {"sti": calcular_sti(gravacoes, config),
+                            "n_repeticoes": len(gravacoes)}
     return resultado
-
-
-def agregar_stis(stis, config):
-    """Agrega os STIs por frase num índice único do participante."""
-    if not stis:
-        raise ValueError("Não há STIs para agregar (dict vazio).")
-    ns = {frase: dados["n_repeticoes"] for frase, dados in stis.items()}
-    if len(set(ns.values())) > 1:
-        raise ValueError(
-            "As frases têm números de repetições DIFERENTES ({}) — o valor "
-            "do STI depende de N, então agregá-los misturaria escalas "
-            "incomparáveis. Iguale o N entre as frases (ou calcule por frase, "
-            "sem agregar).".format(ns)
-        )
-
-    metodo = config["inconsistencia"]["agregacao"]
-    valores = [dados["sti"] for dados in stis.values()]
-    if metodo == "media":
-        return float(np.mean(valores))
-    if metodo == "mediana":
-        return float(np.median(valores))
-    raise ValueError(
-        "Método de agregação desconhecido: {!r} — use 'media' ou 'mediana' "
-        "(inconsistencia.agregacao).".format(metodo)
-    )
-
-
-def indice_do_participante(gravacoes_por_frase, config):
-    """Ponta a ponta: gravações por frase → STIs por frase → índice único."""
-    stis = stis_por_frase(gravacoes_por_frase, config)
-    indice = agregar_stis(stis, config)
-    return {
-        "indice": indice,
-        "agregacao": config["inconsistencia"]["agregacao"],
-        "n_repeticoes": next(iter(stis.values()))["n_repeticoes"],
-        "stis_por_frase": stis,
-    }
-
