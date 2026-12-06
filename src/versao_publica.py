@@ -473,6 +473,23 @@ def _sem_hash_da_caracterizacao(objeto):
     return objeto
 
 
+MINIMO_DA_MEDIA_DA_ICS = 3
+
+
+def _ics_so_em_agregado(resultado):
+    """Tira do JSON público a média da ICS de um grupo com menos de `MINIMO_DA_MEDIA_DA_ICS`
+    respostas: com uma ou duas, a média deixa de ser um agregado (campo 16)."""
+    bloco = (resultado or {}).get("escala_de_inteligibilidade_em_contexto")
+    grupos = bloco.get("por_grupo") if isinstance(bloco, dict) else None
+    for resumo in (grupos or {}).values():
+        if (isinstance(resumo, dict) and _inteiro(resumo.get("n"))
+                and resumo["n"] < MINIMO_DA_MEDIA_DA_ICS and resumo.get("media") is not None):
+            resumo["media"] = None
+            resumo["motivo"] = "média fora da versão pública: menos de {} respostas".format(
+                MINIMO_DA_MEDIA_DA_ICS)
+    return resultado
+
+
 def conferir_publico(pasta):
     """Recusa (NaoPublicavel) arquivo fora da lista fechada, coluna fora da lista do arquivo,
     coluna de caracterização num CSV, caracterização ao lado de um código no JSON e, no item 14,
@@ -521,8 +538,8 @@ def gravar_versao_publica(pasta_da_avaliacao, resultado_json, destino):
                             "em {}".format(resultado_json.name, ", ".join(falhas[:5])))
     destino.mkdir(parents=True, exist_ok=False)
     gravados = []
-    resultado = _sem_total_do_item_14(_sem_hash_da_caracterizacao(
-        _sem_ajuda_por_participante(interno)))
+    resultado = _ics_so_em_agregado(_sem_total_do_item_14(_sem_hash_da_caracterizacao(
+        _sem_ajuda_por_participante(interno))))
     item_13 = resultado.get("inteligibilidade_e_ganho") or {}
     item_13.pop("figura", None)          # a figura interna, com cor por sistema, não sai
     publica = item_13.get("figura_publica")

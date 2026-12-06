@@ -225,6 +225,46 @@ def test_o_hash_dos_arquivos_internos_de_caracterizacao_nao_sai(avaliacao, tmp_p
         assert c * 64 not in texto
 
 
+def _ics_no_publico(avaliacao, tmp_path, bloco):
+    pasta, resultado = avaliacao
+    j = json.loads(resultado.read_text(encoding="utf-8"))
+    j["escala_de_inteligibilidade_em_contexto"] = bloco
+    resultado.write_text(json.dumps(j), encoding="utf-8")
+    V.gravar_versao_publica(pasta, resultado, tmp_path / "publico")
+    publico = json.loads((tmp_path / "publico" / V.JSON_PUBLICO).read_text(encoding="utf-8"))
+    return publico["escala_de_inteligibilidade_em_contexto"]
+
+
+@pytest.mark.parametrize("n", [1, 2])
+def test_a_media_da_ics_de_menos_de_tres_respostas_nao_sai(avaliacao, tmp_path, n):
+    """Campo 16: a escala é relatada em agregado. A média de uma ou duas respostas é o valor de
+    um participante, ou quase; o n continua público."""
+    interno = {"disponivel": True, "por_grupo": {"afi": {"n": n, "media": 2.6667}},
+               "fora_do_grupo_com_afi": 0}
+    publico = _ics_no_publico(avaliacao, tmp_path, interno)
+    resumo = publico["por_grupo"]["afi"]
+    assert resumo["n"] == n and resumo["media"] is None
+    assert str(V.MINIMO_DA_MEDIA_DA_ICS) in resumo["motivo"]
+    assert "2.6667" not in (tmp_path / "publico" / V.JSON_PUBLICO).read_text(encoding="utf-8")
+    # o resultado interno fica como a análise gravou
+    assert json.loads(avaliacao[1].read_text(encoding="utf-8"))[
+        "escala_de_inteligibilidade_em_contexto"] == interno
+
+
+@pytest.mark.parametrize("bloco", [
+    {"disponivel": True, "por_grupo": {"afi": {"n": 3, "media": 3.25}},
+     "fora_do_grupo_com_afi": 0},
+    {"disponivel": True, "por_grupo": {"afi": {"n": 12, "media": 3.25}},
+     "fora_do_grupo_com_afi": 1},
+    {"disponivel": True, "por_grupo": {"afi": {"n": 0, "media": None}},
+     "fora_do_grupo_com_afi": 0},
+    {"disponivel": False, "motivo": "ics.csv ausente"},
+])
+def test_a_media_da_ics_de_tres_ou_mais_sai_como_esta(avaliacao, tmp_path, bloco):
+    assert V.MINIMO_DA_MEDIA_DA_ICS == 3
+    assert _ics_no_publico(avaliacao, tmp_path, bloco) == bloco
+
+
 def test_a_saida_da_analise_sintetica_passa_inteira(tmp_path):
     """A lista positiva aceita o JSON que a análise grava (dados sintéticos com os insumos da
     avaliação): a conferência não recusa o que é legítimo."""

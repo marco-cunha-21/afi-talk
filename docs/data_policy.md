@@ -1,8 +1,9 @@
 # Data policy
 
-**No participant data is in this repository, and none will be published.** That covers
-recordings, transcripts, representations computed from the recordings, trained systems and
-per-recording results.
+**No participant data is in this repository. Recordings, transcripts, representations
+computed from the recordings, trained systems and per-recording results will not be
+published.** Per-participant results are published only under the participant code, in the
+five files listed under "What leaves `results/`".
 
 ## Why
 
@@ -30,8 +31,8 @@ refuses a location inside a copy of this repository (`src/config.py`).
 ## What protects the repository
 
 - `.gitignore` excludes every audio format that phones, browsers and messaging apps produce,
-  trained models (`*.joblib`, `*.pt`), arrays of representations (`*.npy`, `*.npz`), the
-  `results/` folder and the data folders.
+  trained models and arrays of representations in the usual formats, compressed archives,
+  credential files, the `results/` folder and the data folders.
 - Transcripts, the protected audit of the transcripts and the record of withdrawals go to the
   data store under `AFI_DADOS`, never to `results/`. `results/` names participants only by code
   and test recordings by file name.
@@ -56,7 +57,8 @@ refuses a location inside a copy of this repository (`src/config.py`).
   by a cloud service (on macOS, `~/Documents` and `~/Desktop` are often synchronized by
   iCloud): ignoring a folder in Git does not keep it out of a backup or a synchronization.
 - Published results show participants only by code, and the parent intelligibility scale only
-  in aggregate.
+  in aggregate: the public version leaves out the mean of a group with fewer than three
+  answers (`src/versao_publica.py`).
 
 ## What leaves `results/`
 
@@ -101,7 +103,7 @@ gives, and publishes neither.
 
 Withdrawal is possible at any time, without justification, and deletes the audio files, the
 derived measures and the systems trained with the participant's recordings (preregistration,
-Missing data field). Before the single analysis run, the participant is removed from all
+field 22). Before the single analysis run, the participant is removed from all
 analyses, including as a donor. After it, the published result is not redone, and the report
 states only that a withdrawal occurred.
 
@@ -111,9 +113,9 @@ withdrawal command does not reach them and does not check them. Record the date 
 1. Receiver (Google Apps Script project). First revoke the participant's link, so that nothing
    new arrives: in the script properties, delete `SEGREDO_<code>`. Then delete the properties
    `CANAL_<code>_s<N>` (device and room of each session), `INICIO_<code>_s<N>` (start of each
-   session) and `RELATO_<code>_s<N>` (the report after each session). With patch 0008 of the
-   collection program, the function `revogarParticipante` of `Codigo.gs` deletes the secret
-   first and then these properties; check in the script properties that none is left.
+   session) and `RELATO_<code>_s<N>` (the report after each session). In the collection
+   program (coleta-afi repository), the function `revogarParticipante` of `Codigo.gs` deletes
+   the secret first and then these properties; check in the script properties that none is left.
 2. Google Drive. Delete the participant's folder in the study folder, then empty the Drive
    trash; otherwise the files stay in the trash for 30 days.
 3. Downloaded copy. Delete the participant's folder in the local copy downloaded from Drive for
@@ -130,12 +132,11 @@ withdrawal command does not reach them and does not check them. Record the date 
    among them `ics.csv` and `servico_por_participante.csv`), only the participant's lines are
    deleted. The command records no reason. Its output states that it checked only the local
    store and `results/`, and lists the manual steps.
-The researcher keeps `ics.csv` (code and ICS mean) and `servico_por_participante.csv` (code and
-pseudonymized service) in `<store>/registro_da_pesquisadora/`, with the files of location and
-guidance, and copies them into the evaluation folder before the single analysis run; the answers
-of the scale in the form and the characterization (age, sex, clinical report) are outside the
-program, and what happens to them on withdrawal follows the consent form.
-
+   The researcher keeps `ics.csv` (code and ICS mean) and `servico_por_participante.csv` (code and
+   pseudonymized service) in `<store>/registro_da_pesquisadora/`, with the files of location and
+   guidance, and copies them into the evaluation folder before the single analysis run; the answers
+   of the scale in the form and the characterization (age, sex, clinical report) are outside the
+   program, and what happens to them on withdrawal follows the consent form.
 5. Systems of other participants. The command lists the invalidated models. Before the single
    analysis run, they are retrained and the official evaluation runs without the participant.
    After it, nothing is retrained or redone (`src/retirada.py` neither retrains nor runs the

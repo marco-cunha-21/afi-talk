@@ -63,3 +63,72 @@ local_e_acompanhante.csv
 orientacao_tecnica.csv
 links.csv
 !tests/**/sintetico/ics.csv
+
+# Segredos e credenciais: nunca entram, em nenhuma pasta.
+.env
+.env.*
+*.pem
+*.key
+credentials*.json
+client_secret*.json
+token*.json
+
+# Os mesmos formatos de áudio em maiúsculas (no Linux o Git diferencia maiúsculas) e outros
+# contêineres com áudio que celulares e navegadores gravam.
+*.WAV
+*.FLAC
+*.M4A
+*.MP3
+*.OGG
+*.OPUS
+*.AAC
+*.AMR
+*.3GP
+*.MP4
+*.WEBM
+*.oga
+*.weba
+*.mka
+*.mov
+*.MOV
+*.pcm
+*.raw
+*.TextGrid
+
+# Outros formatos de modelo treinado e de representação, e os caches de modelos baixados.
+*.pkl
+*.pickle
+*.pth
+*.ckpt
+*.safetensors
+*.onnx
+*.h5
+.cache/
+huggingface/
+
+# Saídas com dado por gravação ou por participante gravadas fora de results/.
+resultado*.csv
+resultado*.jsonl
+acertos.csv
+avaliacao.json
+datas_das_sessoes.csv
+sessoes_por_participante.csv
+sistema_do_aparelho_por_gravacao.csv
+medidas_da_pagina.csv
+fala_cortada_nas_sessoes_3_a_6.csv
+treino_por_sessao.csv
+
+# Pacotes e bancos que podem levar dados para dentro do clone.
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+*.7z
+*.sqlite
+*.db
+*.xlsx
+
+# Editores e cadernos.
+.idea/
+.vscode/
+.ipynb_checkpoints/
