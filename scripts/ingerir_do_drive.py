@@ -54,7 +54,8 @@ ORIGEM_SIDECAR_REFEITO = "origem_drive_sidecar_refeito_no_reenvio"
 def pares_do_drive(pasta):
     """[(wav, json_ou_None)]: o que o Apps Script deixou na pasta."""
     achados = []
-    for raiz, _dirs, arquivos in os.walk(pasta):
+    for raiz, subpastas, arquivos in os.walk(pasta):
+        subpastas.sort()    # mesma ordem em qualquer sistema de arquivos
         for nome in sorted(arquivos):
             if not nome.lower().endswith(".wav"):
                 continue
@@ -83,7 +84,8 @@ def registros_de_tomada_do_drive(pasta):
     falta.
     """
     achados = []
-    for raiz, _dirs, arquivos in os.walk(pasta):
+    for raiz, subpastas, arquivos in os.walk(pasta):
+        subpastas.sort()    # mesma ordem em qualquer sistema de arquivos
         for nome in sorted(arquivos):
             casou = _NOME_DO_REGISTRO_DA_TOMADA.match(nome)
             if casou:
@@ -183,7 +185,8 @@ TIPO_DO_RELATO = "relato_da_sessao"
 def relatos_do_drive(pasta):
     """[(caminho, pessoa do nome, sessão do nome)] dos relatos da sessão da pasta."""
     achados = []
-    for raiz, _dirs, arquivos in os.walk(pasta):
+    for raiz, subpastas, arquivos in os.walk(pasta):
+        subpastas.sort()    # mesma ordem em qualquer sistema de arquivos
         for nome in sorted(arquivos):
             casou = _NOME_DO_RELATO.match(nome)
             if casou:

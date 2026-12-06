@@ -106,6 +106,23 @@ def test_relato_entra_no_banco_e_conta_por_sessao(config, drive):
         "relato_ja_ingerido", "relato_ja_ingerido"]
 
 
+def test_subpastas_lidas_em_ordem_fixa(drive, monkeypatch):
+    """A ordem em que o sistema de arquivos lista as subpastas não muda a ordem da ingestão."""
+    for sessao in (1, 2):
+        _relato(drive, sessao, _do_receptor(sessao, "nao"))
+    caminhar = ingestao.os.walk
+
+    def ao_contrario(pasta):
+        for raiz, subpastas, arquivos in caminhar(pasta):
+            subpastas.sort(reverse=True)
+            yield raiz, subpastas, arquivos
+
+    monkeypatch.setattr(ingestao.os, "walk", ao_contrario)
+    assert [sessao for _c, _p, sessao in ingestao.relatos_do_drive(drive)] == [1, 2]
+    gravacoes = [wav for wav, _meta in ingestao.pares_do_drive(drive)]
+    assert gravacoes == sorted(gravacoes)
+
+
 def test_sessao_sem_relato_fica_sem_resposta(config, drive):
     _relato(drive, 2, _do_receptor(2, "nao"))
     ingestao.ingerir(config, drive, aplicar=True)
