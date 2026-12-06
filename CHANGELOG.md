@@ -3,7 +3,7 @@
 The history is never rewritten: every change after the commits that the preregistration cites
 is a new commit. Fields are those of the OSF preregistration form.
 
-## Unreleased: implementation of the preregistered rules
+## Commits after a7db284 (from 5 December 2026): implementation of the preregistered rules
 
 What this version does compared with the reference commit `ad973ae`. Each change, field by
 field: [docs/differences_from_reference_commit.md](docs/differences_from_reference_commit.md).
@@ -38,6 +38,7 @@ field: [docs/differences_from_reference_commit.md](docs/differences_from_referen
   the values of `config.yaml` it reads, and the versions of Python, numpy, scipy and
   scikit-learn. Its run with the registered parameters passed the rule
   (`simulacoes/verificacao_dois_metodos/`), and `analise/chaves.json` records it as "aprovada".
+  The result was added in commit `b5d6ac1` (5 December 2026), which the preregistration cites.
 - **Recording page.** `pagina_coleta/` keeps only the ARASAAC pictograms in use; the page is
   published from the coleta-afi repository.
 

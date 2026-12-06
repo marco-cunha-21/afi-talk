@@ -4,8 +4,9 @@ Cada gravação passa inteira pelo wav2vec 2.0 XLSR-53 congelado, sem ajuste fin
 normalização do extrator de características do próprio modelo:
 
     sinal padronizado → Wav2Vec2FeatureExtractor → Wav2Vec2Model(output_hidden_states=True)
-                      → estados ocultos (índice 0: saída convolucional projetada; 1 a 24:
-                        camadas do transformer; 1.024 dimensões)
+                      → estados ocultos (índice 0: entrada do transformer, já com a
+                        codificação posicional; 1 a 24: camadas do transformer; 1.024
+                        dimensões)
                       → média no tempo dos quadros de cada camada: um vetor por camada
 
 A camada n é `hidden_states[n]`. O config com `embeddings.congelado: false` é recusado. A

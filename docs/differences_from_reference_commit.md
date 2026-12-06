@@ -1,11 +1,13 @@
 # Differences from the reference commit
 
-The preregistration cites two commits of this repository:
+The preregistration cites three commits of this repository:
 
 - `ad973ae` (19 October 2026), the reference commit. It predates the preregistration and
   still applies rules that predate it.
 - `a7db284` (16 November 2026), which adds three simulations, the README and the citation
   file, without changing the analysis program.
+- `b5d6ac1` (5 December 2026), which adds the result of the check of the two-method rule
+  (`simulacoes/verificacao_dois_metodos/verificacao.json`). It is a commit of this version.
 
 The preregistration states that its text governs, that the frozen version implements the
 registered rules and receives its own tag, and that this file lists the differences. This page
@@ -22,7 +24,7 @@ preregistration requires them before the freeze.
 |---|---|---|
 | 18 | The program stopped with an error on any call from the command line, including `--help` (the module had no docstring and the argument parser read it) | It runs; a test calls `--help` and an end-to-end run on synthetic data |
 | 03, 20 | After 1a, the forced choice and 1b formed a family tested by the Holm procedure at 4% | The Holm procedure at 4% applies to 1a and 1b (the smaller p value against 2%, the other against 4%; a part without a verdict leaves the other alone at 4%); 1c is tested at 4% only when both are supported (`analise/estudo/sequencia_h1.py`). The earlier family (forced choice and 1b after 1a) is kept only for the simulation that compares the rules (`simulacoes/sequencia/regra_anterior.py`) |
-| 18, 20 | Without 1a supported, 1b was reported as exploratory with p values | 1b is always computed; a part without a verdict (1a, 1b or 1c) is reported as estimate and 95% interval (in 1b, with the larger standard error), without t, p value or 92% interval; the sign-flip permutation and the Wilcoxon test alongside 1a are computed only when 1a has a verdict |
+| 18, 20 | Without 1a supported, 1b was reported as exploratory with p values | 1b is always computed; a part without a verdict (1a, 1b or 1c) is reported as estimate and 95% interval (in 1b, with the larger standard error), without t, p value or 92% interval; the sign-flip permutation alongside 1a is computed only when 1a has a verdict |
 | 03, 15, 20 | The forced-choice comparison required winning against three scores (sum, mean per token, silence-calibrated) | 1c is still decided by the three scores, now by the largest of the three one-sided p values, on the participants with a result on all three, and only after 1a and 1b are supported |
 | 20 | Eligibility accepted any two sessions and one evaluable phrase, with the minimum of four applied later | Training done in both training sessions, at least one valid recording in each of sessions 5 and 6, a Generic result and four evaluable phrases |
 | 20, 21 | A phrase without the minimum of training recordings left the three systems | A phrase is evaluable with three valid test recordings, whatever the training; a phrase without training stays in the answer set and counts as an error of the Personalized and cross-speaker systems; there is no sensitivity analysis with a training requirement |
@@ -37,7 +39,7 @@ preregistration requires them before the freeze.
 | 16 | UAR only | Raw accuracy as secondary outcome; word error rate computed with jiwer and summed per participant, and the share of transcripts identical to the requested phrase; next to each UAR, the number and share of recordings with a tie for the highest score |
 | 18 | A run in exploratory mode with the registered settings was labeled as the analysis of the study | The exploratory mode is always labeled exploratory; the preregistered mode labels its result as incomplete while a piece of the freeze is pending |
 | 18 | Each participant had an exact McNemar test and a Newcombe interval per comparison | No test per participant: Wald interval with Welch-Satterthwaite degrees of freedom, on variances of at least one disagreement per phrase (1/n_f), with two-stage resampling and the Newcombe interval as descriptive sensitivities |
-| 18 | Test recordings present in one system and missing in another were left out of that comparison, or marked as an error in it, and the analysis went on | The preregistered mode stops, with exit status 3 and no result, when the systems of Hypothesis 1 (Personalized, Generic and the full cross-speaker system in `acertos.csv`; the matched cross-speaker system in each draw of the main round; the forced choice on the mean per-token score) do not have the same test recordings of a participant; the other modes print a warning and record the pairs of systems in `mesmas_gravacoes_de_teste` |
+| 18 | Test recordings present in one system and missing in another were left out of that comparison, or marked as an error in it, and the analysis went on | The preregistered mode stops, with exit status 3 and no result, when the systems of Hypothesis 1 (Personalized and Generic in `acertos.csv`; the matched cross-speaker system in each draw of the main round; the forced choice on each of its three scores) do not have the same test recordings of a participant; the other modes print a warning and record the pairs of systems in `mesmas_gravacoes_de_teste` |
 | 22 | The dates of the sessions were read and sessions opened on the day the previous one ended were counted | Also the interval between sessions, in days from the day of the last recording of the previous session done to the day of the first recording of the session, per participant and session, with minimum, median and maximum (`intervalo_entre_sessoes`) |
 | 18, 20, 23 | The Wilcoxon test was reported next to 1a, and exploratory comparisons had a p value from eight participants upward | Only the sign-flip permutation next to 1a; no analysis of field 23 has a p value, and the nineteen items of field 23 are written under their numbers (absolute accuracy first, with the number of participants with a UAR of 95% or more in each system) |
 | 18 | A part of Hypothesis 1 was reported with the 92% and the 95% intervals | One interval per result: 92% for a part with a verdict, 95% for a part without a verdict and for the descriptions |

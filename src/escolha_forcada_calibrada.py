@@ -6,10 +6,9 @@
   calibrada_silencio   para cada grafia, a soma dado o áudio menos a soma da mesma grafia
                        dados 30 s de silêncio digital.
 
-A média por token decide a hipótese 1c; a soma e a calibrada com silêncio são
-sensibilidades, sem veredito. A calibração é uma adaptação da calibração por entrada nula
-de Ma et al. (2024); a escolha do silêncio na forma de onda como entrada nula é deste
-estudo.
+As três versões decidem a hipótese 1c juntas, pelo maior dos três valores p (campo 20). A
+calibração é uma adaptação da calibração por entrada nula de Ma et al. (2024); a escolha do
+silêncio na forma de onda como entrada nula é deste estudo.
 
 O áudio de cada gravação é pontuado uma vez e serve às três versões
 (`PontuadorComMemoria`); o silêncio é pontuado uma vez por sequência

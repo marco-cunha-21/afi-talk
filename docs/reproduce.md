@@ -1,14 +1,16 @@
 # Reproducing
 
-Nothing on this page downloads a model or touches participant data. Everything runs on
-synthetic data. Commands run from the root of the clone unless a block starts with `cd`. Paths
-under `/tmp` are examples: any new folder outside the clone works.
+Sections 1 to 6 download no model and touch no participant data: everything in them runs on
+synthetic data. Section 7 downloads Whisper medium. Commands run from the root of the clone
+unless a block starts with `cd`. Paths under `/tmp` are examples: any new folder outside the
+clone works.
 
 ## 1. Environment
 
-Reference environment: macOS arm64, Python 3.12. `requirements.lock` records every package
+Reference environment: macOS arm64, Python 3.12.13. `requirements.lock` records every package
 of that environment at its version; `requirements.txt` pins only the direct dependencies, to
-the same versions, and is what the continuous integration installs.
+the same versions. The continuous integration installs `requirements.txt` on
+Ubuntu, where the indirect dependencies can resolve to newer versions than those of the lock.
 
 ```
 git clone https://github.com/marco-cunha-21/afi-talk.git
@@ -18,8 +20,9 @@ python3.12 -m venv .venv
 pip install -r requirements.lock
 ```
 
-On Linux without a GPU, add `--extra-index-url https://download.pytorch.org/whl/cpu` to the
-`pip install` line to get the CPU build of PyTorch. On macOS arm64 the packages are about
+On Linux, add `--extra-index-url https://download.pytorch.org/whl/cpu` to the `pip install`
+line to get the CPU build of PyTorch; without it pip installs the CUDA build and its `nvidia-*`
+packages, which nothing on this page needs. On macOS arm64 the packages are about
 300 MB to download and 1.4 GB installed; no model is downloaded. The locks pin `av` 18.1.1:
 18.1.0, the version of the reference environment, was yanked from PyPI for a fault when decoding
 audio with custom channel layouts, fixed in 18.1.1.
@@ -93,10 +96,9 @@ does not turn into "no verdict" (fields 18 and 20). In every mode, an input file
 present and malformed stops the analysis with exit status 3; a wrong command line gives exit
 status 2.
 
-While a piece of the freeze is pending (the result of the two-method check, the
-forced-choice checkpoint and its SHA-256, the token lists, and the pieces listed in
-`docs/osf_map.md` as not implemented, outside field 23), the default mode runs and labels
-its result as incomplete, with the list of what is missing
+While a piece of the freeze is pending (the forced-choice checkpoint and its SHA-256, the
+token lists, and the pieces listed in `docs/osf_map.md` as not implemented), the default mode
+runs and labels its result as incomplete, with the list of what is missing
 (`modo.pendencias_do_congelamento`). Only a run with nothing pending is labeled as the
 analysis of the study.
 
@@ -119,12 +121,14 @@ this version prints:
 
 ```
 python scripts/verificar_regra_dois_metodos.py - --identidade > /tmp/identidade.json
-python -c "import json; a = json.load(open('/tmp/identidade.json')); b = json.load(open('simulacoes/verificacao_dois_metodos/verificacao.json'))['sha256']; print('same identity' if a == b else 'different identity')"
+python -c "import json; a = json.load(open('/tmp/identidade.json')); b = json.load(open('simulacoes/verificacao_dois_metodos/verificacao.json'))['sha256']; v = [k for k in b if k.startswith('vers')][0]; print('same files' if {k: a[k] for k in a if k != v} == {k: b[k] for k in b if k != v} else 'different files'); print('versions here:', a[v], '| published:', b[v])"
 ```
 
-The identity includes the versions of Python, numpy, scipy and scikit-learn, so it matches only
-with the versions of `requirements.lock`. A full rerun takes hundreds of hours of CPU; with ten
-processes at a time:
+The first line compares the SHA-256 of every code file and of the values read from
+`config.yaml`. The second shows the versions of Python, numpy, scipy and scikit-learn, which
+are also part of the identity: the published run used Python 3.12.13 and the versions of
+`requirements.lock`, and another 3.12 release changes only that line. A full rerun takes
+hundreds of hours of CPU; with ten processes at a time:
 
 ```
 mkdir -p /tmp/verificacao
@@ -253,7 +257,8 @@ parses the arguments and calls the modules.
   one hash of the set. The hash of the set is the SHA-256 of a UTF-8 text with one line
   `path sha256` per file (one space between them), each line ending in a newline, the last
   one included, and the lines sorted by the byte order of the path. By hand:
-  `python analise/analise_do_estudo.py --hashes | grep -v conjunto | awk '{print $2, $1}' | LC_ALL=C sort | shasum -a 256`.
+  `python analise/analise_do_estudo.py --hashes | grep -v conjunto | awk '{print $2, $1}' | LC_ALL=C sort | sha256sum`
+  (on macOS, `shasum -a 256`).
 - The program writes both into every result (`procedencia.programa.arquivos` and
   `procedencia.programa.sha256_do_conjunto`), with a hash of the settings and the commit it ran
   from. The hash of the set identifies the version of the analysis program only; a change in

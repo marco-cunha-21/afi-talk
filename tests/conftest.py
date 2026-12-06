@@ -3,8 +3,13 @@
 Garante que a raiz do projeto esteja no sys.path, para que os testes possam
 fazer `from src... import ...` independentemente de onde o pytest for chamado.
 """
+import os
 import sys
 from pathlib import Path
+
+# Uma thread do OpenMP: o tempo dos testes deixa de depender das CPUs livres; os números não
+# mudam (docs/reproduce.md, seção 3).
+os.environ.setdefault("OMP_NUM_THREADS", "1")
 
 RAIZ = Path(__file__).resolve().parent.parent
 for _pasta in (RAIZ / "tests", RAIZ / "scripts", RAIZ / "analise", RAIZ):
@@ -79,7 +84,6 @@ def lote_sintetico_sem_escolha_forcada(cfg):
 # de arquivo. Skip de ambiente (WhisperX, testes reais opt-in, pypdf, git
 # ausente, versão antiga que não roda aqui) não vira falha. Sem a variável,
 # todo skip continua skip.
-import os
 import re
 
 VARIAVEL_EXIGIR_TEXTOS = "AFI_EXIGIR_TEXTOS"

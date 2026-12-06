@@ -98,8 +98,8 @@ def subconjunto_de_consistencia(config):
     """As frases que o bloco de consistência usa, subconjunto das frases-alvo.
 
     O protocolo repete no bloco de consistência 8 das 12 frases, não todas, divididas em dois
-    blocos de 4, um por sessão de consistência: 4 × 12 = 48 gravações por sessão. Com as 12
-    frases, seriam 12 × 12 = 144, o triplo.
+    blocos de 4, um por sessão de consistência: 4 × 12 = 48 gravações por sessão, 96 nas duas.
+    Com as 12 frases, seriam 144 nas duas sessões.
     """
     coleta = config.get("coleta") or {}
     declarado = coleta.get("subconjunto_consistencia")

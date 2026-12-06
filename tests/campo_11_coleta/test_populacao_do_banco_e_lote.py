@@ -81,7 +81,7 @@ def test_subpasta_ilegivel_nao_some_da_populacao(config):  # noqa: F811
 
 
 def test_pasta_sem_exemplo_continua_fora(config):  # noqa: F811
-    """Guarda do conserto: trocar o glob por scandir não alarga quem conta."""
+    """Ler a pasta com scandir não alarga quem conta."""
     base = io_store._resolver(config["caminhos"]["exemplos"])
     (base / "P001").mkdir(parents=True)
     (base / "P001" / "exemplo_0001.wav").write_bytes(b"")

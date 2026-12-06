@@ -57,3 +57,12 @@ def test_o_config_bate_com_as_chaves_congeladas():
     classe_1 = CONFIG["audio"]["criterios_da_classe_1"]
     assert chaves["classe_1_saturacao_fracao_maxima"] == classe_1["saturacao"]
     assert chaves["classe_3_duracao_contada_acima_de_s"] == classe_1["classe_3_duracao_contada_acima_de_s"]
+
+
+def test_valores_do_indice_do_campo_17():
+    opcoes = CONFIG["inconsistencia"]
+    assert (opcoes["pontos_no_tempo"], opcoes["pontos_do_desvio"]) == (1000, 50)
+    assert opcoes["suavizacao"] == {"metodo": "meia_onda", "frequencia_de_corte_hz": 15,
+                                    "ordem_do_filtro": 4}
+    assert (opcoes["ddof"], opcoes["taxa_amostragem"], opcoes["agregacao"]) == (1, 16000, "mediana")
+    assert CONFIG["audio"]["cortar_silencio"] == {"ativo": True, "top_db": 30}

@@ -1,5 +1,5 @@
 """O que o pré-registro promete relatar por participante e sessão sobre a coleta (campos 11 e
-16; Protocolo detalhado, seção 10) e que não estava em nenhuma saída.
+16; Protocolo detalhado, seção 10).
 
 Duas saídas da avaliação oficial:
 

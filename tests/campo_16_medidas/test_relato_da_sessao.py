@@ -3,7 +3,7 @@
 conforto é permitida e registrada).
 
 O receptor da conta do projeto grava `<pessoa>/sessao_<n>/<pessoa>_s<n>_relato_da_sessao.json`
-(coleta, `pagina_coleta/apps_script/Codigo.gs`, `_receberRelato`); a ingestão o guarda no banco
+(repositório coleta-afi, função `_receberRelato` do receptor); a ingestão o guarda no banco
 sem outro campo, e as medidas da página o contam por sessão. Áudio sintético, ENG###, tmp_path.
 """
 import copy

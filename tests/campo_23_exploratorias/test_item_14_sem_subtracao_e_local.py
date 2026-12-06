@@ -70,7 +70,7 @@ def test_quem_nao_tem_categoria_nao_entra_e_os_grupos_ficam_separados():
 
 
 def test_o_bloco_nao_traz_media_nem_valor_de_ganho(tmp_path):
-    """A conta do revisor (aparelho e local juntos devolvem um ganho por diferença) não tem de
+    """A conta por diferença (aparelho e local juntos devolvem um ganho por diferença) não tem de
     onde partir: os únicos números do bloco são os n das categorias e o mínimo por categoria."""
     with open(tmp_path / "servico_por_participante.csv", "w", encoding="utf-8",
               newline="") as f:

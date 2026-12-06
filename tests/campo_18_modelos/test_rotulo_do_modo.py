@@ -95,14 +95,17 @@ def test_as_chaves_do_repositorio_ainda_tem_as_pecas_pendentes():
 def test_as_pecas_sem_implementacao_sao_as_do_mapa_do_registro():
     """Campo 18 e docs/osf_map.md: cada peça que o texto promete antes da execução única e que o
     mapa lista como não implementada é uma pendência, com os mesmos campos; as linhas do campo 23
-    (análises exploratórias, relatadas como não executadas) e as duas peças das chaves e do
-    config.yaml que ainda faltam ficam de fora."""
+    (análises exploratórias, relatadas como não executadas), as duas peças das chaves e do
+    config.yaml que ainda faltam e a versão do pacote openai-whisper, fixada junto com o
+    checkpoint, ficam de fora. A tabela seguinte do mapa (regras implementadas em parte ou de
+    outra forma) não é lista de pendências do congelamento."""
     import re
     mapa = (RAIZ / "docs" / "osf_map.md").read_text(encoding="utf-8")
     secao = mapa.split("## Registered and not implemented in this version", 1)[1]
+    secao = secao.split("\n## ", 1)[0]
     campos = [re.match(r"\| ([0-9, ]+?(?: \(item \d+\))?)(?: /| \|)", linha).group(1)
               for linha in secao.splitlines() if re.match(r"\| [0-9]", linha)]
-    das_chaves = ["15", "15"]
+    das_chaves = ["15", "15", "15"]
     for c in das_chaves:
         campos.remove(c)
     sem_23 = [c for c in campos if c != "23"]
