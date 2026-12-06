@@ -1126,7 +1126,7 @@ def listar_exemplos(config, pessoa):
         )
 
     if pasta.is_dir():
-        for sidecar in pasta.glob("exemplo_*.json"):
+        for sidecar in sorted(pasta.glob("exemplo_*.json")):
             if not sidecar.with_suffix(".wav").exists():
                 raise ValueError(
                     "Banco inconsistente: o rótulo {} não tem o áudio "

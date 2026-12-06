@@ -349,3 +349,47 @@ def test_hash_divergente_e_classe_1(config, drive):
     linha = next(l for l in ingestao.ingerir(config, pasta)
                  if l["arquivo"] == "ENG001/sessao_1/ENG001_s1_a_r01.wav")
     assert linha["destino"] == "reprovada" and linha["classe"] == 1
+
+
+def test_mais_de_20_mib_e_classe_1(config, tmp_path, monkeypatch):
+    """Campo 21: o arquivo acima do limite de tamanho é classe 1, com e sem --aplicar."""
+    from src import receptor
+
+    pasta = tmp_path / "drive_baixado"
+    grande = _no_drive(pasta, "ENG001", 1, "a", 1, "treino", "2026-10-01T13:00:00.000Z")
+    monkeypatch.setattr(receptor, "TAMANHO_MAXIMO_BYTES", 1024)
+    for aplicar in (False, True):
+        linha = next(l for l in ingestao.ingerir(config, pasta, aplicar=aplicar)
+                     if l["arquivo"] == grande)
+        assert (linha["destino"], linha["classe"], linha["travas"]) == (
+            "reprovada", 1, ["áudio da classe 1"]), linha
+    assert io_store.listar_participantes(config) == []
+
+
+@pytest.mark.parametrize("antes, depois", [
+    ("2026-10-01T13:00:00Z", "2026-10-01T13:00:00.500Z"),            # com e sem milissegundos
+    ("2026-10-01T13:00:00.000Z", "2026-10-01T10:00:30-03:00"),       # fusos diferentes
+    ("2026-10-01T13:00:00.000Z", "2026-10-01T13:05:00.000Z"),
+])
+@pytest.mark.parametrize("primeiro_no_disco", ["antes", "depois"])
+def test_a_primeira_que_chegou_e_a_do_instante_e_nao_a_do_texto(config, tmp_path, antes,
+                                                               depois, primeiro_no_disco):
+    """Campo 21: vale a primeira que chegou. Dois carimbos válidos escritos de formas
+    diferentes são comparados como instantes, em qualquer ordem de leitura da pasta."""
+    pasta = tmp_path / "drive_baixado"
+    na_frente = pasta / "0"              # "0/..." vem antes de "ENG001/..." na listagem
+    pasta_a, pasta_b = (na_frente, pasta) if primeiro_no_disco == "antes" else (pasta, na_frente)
+    a = _no_drive(pasta_a, "ENG001", 1, "a", 1, "treino", antes, freq=300)
+    b = _no_drive(pasta_b, "ENG001", 1, "a", 1, "treino", depois, freq=420)
+    a, b = (("0/" + a, b) if primeiro_no_disco == "antes" else (a, "0/" + b))
+    por = {l["arquivo"]: l for l in ingestao.ingerir(config, pasta, aplicar=False)}
+    assert por[a]["destino"] == "aprovada", por[a]
+    assert por[b]["destino"] == "recusada" and por[b]["classe"] == 1, por[b]
+
+
+def test_carimbo_ilegivel_ou_sem_fuso_fica_depois_dos_legiveis():
+    legivel = ingestao._instante("2026-10-01T23:59:59.999Z")
+    for ruim in ("2026-10-01T13:00:00", "ontem", "", None):
+        assert legivel < ingestao._instante(ruim), ruim
+    assert ingestao._instante("2026-10-01T13:00:00Z") == ingestao._instante(
+        "2026-10-01T10:00:00.000-03:00")

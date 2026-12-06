@@ -377,13 +377,19 @@ def conferir(wav, meta, config=None):
     (saturação e fala cortada incluídas, campos 11 e 21), a mesma da leitura do banco.
     """
     from src.config import carregar_config
+    from src import receptor
     from src.preprocess import AudioInvalido, preprocessar_arquivo
 
     config = config if config is not None else carregar_config()
     linhas = []
 
-    # 1 · classe 1 medida no áudio, a única conferência que lê o sinal.
+    # 1 · classe 1 medida no áudio, a única conferência que lê o sinal. O arquivo com mais de
+    # 20 MiB é classe 1 (campo 21) e não é aberto.
     try:
+        tamanho = os.path.getsize(wav)
+        if tamanho > receptor.TAMANHO_MAXIMO_BYTES:
+            raise AudioInvalido("arquivo com {} bytes, acima do limite de {} bytes".format(
+                tamanho, receptor.TAMANHO_MAXIMO_BYTES))
         sinal = preprocessar_arquivo(wav, config, classe_1=True)
         linhas.append(("áudio da classe 1", True, "{} amostras".format(len(sinal))))
     except (AudioInvalido, OSError, RuntimeError, ValueError) as erro:
@@ -545,13 +551,26 @@ def primeira_por_posicao(ocupadas, posicao, nome, sha256):
     return dono
 
 
+def _instante(carimbo):
+    """O carimbo do recebimento como instante em UTC, para ordenar: dois carimbos do mesmo
+    instante escritos com precisão ou fuso diferentes não podem trocar de ordem. Carimbo
+    ilegível ou sem fuso vai para o fim, na ordem do texto; o banco não aceita gravação com ele."""
+    try:
+        quando = datetime.fromisoformat(str(carimbo).replace("Z", "+00:00"))
+    except ValueError:
+        return (1, str(carimbo or ""))
+    if quando.tzinfo is None:
+        return (1, str(carimbo))
+    return (0, quando.astimezone(timezone.utc).isoformat(timespec="microseconds"))
+
+
 def _ordem(dados, nome):
     try:
         sessao = int(dados.get("sessao") or 0)
     except (TypeError, ValueError):
         sessao = 0
     return (str(dados.get("pessoa") or ""), sessao,
-            str(dados.get("gravado_em") or ""), nome)
+            _instante(dados.get("gravado_em")), nome)
 
 
 def ingerir(config, pasta, aplicar=False):

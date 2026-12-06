@@ -292,8 +292,8 @@ def main():
         w = csv.DictWriter(f, fieldnames=["pessoa", "ics_media"])
         w.writeheader()
         w.writerows(meta["ics"])
-    json.dump(meta, open(os.path.join(a.saida, "verdade.json"), "w"),
-              ensure_ascii=False, indent=1)
+    with open(os.path.join(a.saida, "verdade.json"), "w", encoding="utf-8") as f:
+        json.dump(meta, f, ensure_ascii=False, indent=1)
     print("{}: {} linhas, cenário {!r}, semente {}".format(
         caminho, len(linhas), a.cenario, a.semente))
     print("{}: {} linhas (sessões {}, {} frases x {} repetições)".format(
