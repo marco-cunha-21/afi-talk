@@ -2,13 +2,20 @@
 
 AFI-Talk is the code of a preregistered study of speech recognition for adolescents with childhood apraxia of speech (CAS), in Brazilian Portuguese. The study asks whether a recognizer trained on a few recordings of one adolescent identifies which of twelve everyday phrases that adolescent is repeating more often than Whisper does, and more often than the same kind of recognizer trained on other adolescents with CAS.
 
-**Status (December 2026).** The preregistration is being registered on OSF and no participant has been recorded yet. The analysis program in this repository is not frozen.
+**Status (December 2026).** The study is preregistered on OSF. No participant has been recorded yet, and the analysis program in this repository is not frozen.
 
-**Preregistration (OSF):** the link and the DOI are added here when the registration is published. It has the 24 fields of the OSF Preregistration form; its attachments include a Detailed Protocol, the list of the twelve phrases and the simulation tables, which are `simulacoes/Simulacoes_tabelas.md` of this repository. Where this repository and the preregistration differ, the preregistration prevails.
+**Preregistration (OSF):** https://doi.org/10.17605/OSF.IO/R3M26. It uses the OSF Preregistration form; its attachments include a Detailed Protocol, the list of the twelve phrases and the simulation tables, which are `simulacoes/Simulacoes_tabelas.md` of this repository. Where this repository and the preregistration differ, the preregistration prevails.
 
 **Where each registered rule is.** [docs/osf_map.md](docs/osf_map.md) goes through the fields of the preregistration that have a rule in the program and gives, for each rule, the function that implements it and the test that checks it, and, at the end, the registered rules that this version does not implement yet or implements only in part. The analysis program is frozen only after those are implemented and tested; until then it labels its own results as incomplete. The repository holds no participant data and no study results.
 
 Links: [recording page repository (coleta-afi)](https://github.com/marco-cunha-21/coleta-afi) · [Versão em português](README.pt-BR.md)
+
+**Start here.**
+
+- [`src/classifier.py`](src/classifier.py) and [`src/selecao.py`](src/selecao.py): the two classifiers and the choice among the four registered configurations, made with the training sessions only.
+- [`analise/estudo/sequencia_h1.py`](analise/estudo/sequencia_h1.py): the registered decision rule for Hypothesis 1 (function `decidir_a_h1`).
+- [`simulacoes/holm_1a_1b/`](simulacoes/holm_1a_1b/): the simulation of that rule on synthetic data, with its tables in `resultados/tabelas.md`.
+- [`docs/osf_map.md`](docs/osf_map.md): each registered rule, the function that implements it and the test that checks it.
 
 ## The study
 
@@ -73,18 +80,11 @@ The result also reports, without a verdict, the gain of the Personalized system 
 
 **Scope.** The task is immediate imitation of a model phrase, with the same place, phone and position in every session. The study does not measure recognition in conversation, and its verdicts will apply to these twelve phrases in this task.
 
-**Terms used on this page.**
+## Why training and test come from different sessions
 
-- *Field N*: a numbered field of the OSF Preregistration form; field 23, for example, lists the exploratory analyses.
-- *Holm procedure*: a way to test two hypotheses while keeping the chance of any false positive at the chosen level, here 4%. The part with the smaller p value must pass 2%; only then is the other compared with 4%.
-- *2% and 4%*: one-sided significance levels, the largest p value that still counts as support.
-- *Corrected resampled t test*: the t test with the correction of Nadeau and Bengio, which enlarges the variance of the mean gain to account for the dependence between the gains.
-- *Jackknife*: the gain is recomputed leaving out one participant at a time, and the spread of those values gives a second standard error.
-- *Check of the two-method rule*: a run of the program's functions on synthetic data with no true gain, which measures how often the 1b rule declares a gain at 4%. The rule fails if that rate exceeds 5% in some scenario. The check ran with the program of this version and the rule passed (highest rate 2.00%; `simulacoes/verificacao_dois_metodos/`); if a function it uses changes before the freeze, it is run again, and 1b has no verdict unless it passes.
-- *Class 1*: the automatic checks of each recording (clipping, speech cut off at the start or end); a recording that fails is excluded (field 21).
-- *Verdict*: the registered decision on a part of Hypothesis 1, supported or not supported. A part has no verdict when one of the registered reasons applies, for example fewer than three eligible participants.
-- *Official evaluation*: the single run of the three systems on the test recordings (`scripts/avaliar_estudo.py`); it writes the files that the analysis program reads.
-- *Listening review*: a person listens to each recording and marks those with no speech of the adolescent or with another person's voice (class 2, field 21).
+An early version of the system, tested with the researcher's own voice, chose by itself the layer of the speech model that scored best. It chose the first layer, which mostly keeps the sound of the recording, and it identified almost every phrase in a test whose training and test recordings came from a single session. In a live demonstration on 7 August 2026, with the same voice on another day and another computer, it was wrong with maximum confidence. The recordings of that session had been made in sequence, a few minutes apart, so the conditions of the recording were enough to tell the phrases apart.
+
+Since then, training and test recordings always come from different sessions, recorded on different days, and the configuration of each system is chosen with the training sessions only.
 
 ## Versions
 
@@ -144,6 +144,19 @@ python ../conferir_simulacao.py /tmp/frases_faltantes.json resultados/frases_fal
 
 Each published output records which version of the analysis program produced it ([docs/reproduce.md](docs/reproduce.md), section 6). `simulacoes/Simulacoes_tabelas.md` is generated from the published outputs by `simulacoes/gerar_tabelas.py`, and `python simulacoes/gerar_tabelas.py --verificar` checks that the file still matches them. The check of the 1b rule is in `simulacoes/verificacao_dois_metodos/`, and [docs/reproduce.md](docs/reproduce.md), section 3, shows how to compare its identity with the code.
 
+## Terms used on this page
+
+- *Field N*: a numbered field of the OSF Preregistration form; field 23, for example, lists the exploratory analyses.
+- *Holm procedure*: a way to test two hypotheses while keeping the chance of any false positive at the chosen level, here 4%. The part with the smaller p value must pass 2%; only then is the other compared with 4%.
+- *2% and 4%*: one-sided significance levels, the largest p value that still counts as support.
+- *Corrected resampled t test*: the t test with the correction of Nadeau and Bengio, which enlarges the variance of the mean gain to account for the dependence between the gains.
+- *Jackknife*: the gain is recomputed leaving out one participant at a time, and the spread of those values gives a second standard error.
+- *Check of the two-method rule*: a run of the program's functions on synthetic data with no true gain, which measures how often the 1b rule declares a gain at 4%. The rule fails if that rate exceeds 5% in some scenario. The check ran with the program of this version and the rule passed (highest rate 2.00%; `simulacoes/verificacao_dois_metodos/`); if a function it uses changes before the freeze, it is run again, and 1b has no verdict unless it passes.
+- *Class 1*: the automatic checks of each recording (clipping, speech cut off at the start or end); a recording that fails is excluded (field 21).
+- *Verdict*: the registered decision on a part of Hypothesis 1, supported or not supported. A part has no verdict when one of the registered reasons applies, for example fewer than three eligible participants.
+- *Official evaluation*: the single run of the three systems on the test recordings (`scripts/avaliar_estudo.py`); it writes the files that the analysis program reads.
+- *Listening review*: a person listens to each recording and marks those with no speech of the adolescent or with another person's voice (class 2, field 21).
+
 ## Data and privacy
 
 No participant recordings, transcripts, trained systems or per-recording data are in this repository, and none will be published: a voice can identify the speaker.
@@ -164,7 +177,7 @@ The pictograms were created by Sergio Palao for ARASAAC (https://arasaac.org), a
 
 ## Citation
 
-To cite the study, cite the OSF registration, whose DOI is added here when it is published. To cite the code, use `CITATION.cff`.
+To cite the study, cite the OSF registration: https://doi.org/10.17605/OSF.IO/R3M26. To cite the code, use `CITATION.cff`.
 
 ## Author
 

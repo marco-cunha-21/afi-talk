@@ -2,13 +2,20 @@
 
 AFI-Talk é o código de um estudo pré-registrado de reconhecimento de fala para adolescentes com apraxia de fala na infância (AFI), em português brasileiro. O estudo pergunta se um reconhecedor treinado com poucas gravações de um adolescente identifica qual de doze frases do dia a dia ele está repetindo com mais acerto do que o Whisper e do que o mesmo tipo de reconhecedor treinado com outros adolescentes com AFI.
 
-**Situação (dezembro de 2026).** O pré-registro está sendo registrado no OSF e nenhum participante foi gravado ainda. O programa de análise deste repositório não está congelado.
+**Situação (dezembro de 2026).** O estudo está pré-registrado no OSF. Nenhum participante foi gravado ainda, e o programa de análise deste repositório não está congelado.
 
-**Pré-registro (OSF):** o link e o DOI entram aqui quando o registro for publicado. Tem os 24 campos do formulário OSF Preregistration; entre os anexos estão um Protocolo detalhado, a lista das doze frases e as tabelas de simulação, que são o `simulacoes/Simulacoes_tabelas.pt-BR.md` deste repositório. O pré-registro manda onde este repositório diferir dele.
+**Pré-registro (OSF):** https://doi.org/10.17605/OSF.IO/R3M26. Usa o formulário OSF Preregistration; entre os anexos estão um Protocolo detalhado, a lista das doze frases e as tabelas de simulação, que são o `simulacoes/Simulacoes_tabelas.pt-BR.md` deste repositório. O pré-registro manda onde este repositório diferir dele.
 
 **Onde está cada regra registrada.** O [docs/osf_map.md](docs/osf_map.md) percorre os campos do pré-registro que têm regra no programa e dá, para cada regra, a função que a implementa e o teste que a confere e, no fim, as regras registradas que esta versão ainda não implementa ou implementa só em parte. O programa de análise só é congelado depois de essas estarem implementadas e testadas; até lá, ele rotula os próprios resultados como incompletos. O repositório não tem dado de participante nem resultado do estudo.
 
 Links: [repositório da página de gravação (coleta-afi)](https://github.com/marco-cunha-21/coleta-afi) · [English version](README.md)
+
+**Comece por aqui.**
+
+- [`src/classifier.py`](src/classifier.py) e [`src/selecao.py`](src/selecao.py): os dois classificadores e a escolha entre as quatro configurações registradas, feita só com as sessões de treino.
+- [`analise/estudo/sequencia_h1.py`](analise/estudo/sequencia_h1.py): a regra de decisão registrada da hipótese 1 (função `decidir_a_h1`).
+- [`simulacoes/holm_1a_1b/`](simulacoes/holm_1a_1b/): a simulação dessa regra em dados sintéticos, com as tabelas em `resultados/tabelas.md`.
+- [`docs/osf_map.md`](docs/osf_map.md): cada regra registrada, a função que a implementa e o teste que a confere.
 
 ## O estudo
 
@@ -73,18 +80,11 @@ O resultado traz ainda, sem veredito, o ganho do Personalizado sobre o Whisper l
 
 **Alcance.** A tarefa é a imitação imediata de uma frase-modelo, com o mesmo lugar, o mesmo celular e a mesma posição em todas as sessões. O estudo não mede reconhecimento em conversa, e os vereditos vão valer para estas doze frases nesta tarefa.
 
-**Termos usados nesta página.**
+## Por que treino e teste vêm de sessões diferentes
 
-- *Campo N*: um campo numerado do formulário OSF Preregistration; o campo 23, por exemplo, lista as análises exploratórias.
-- *Procedimento de Holm*: um modo de testar duas hipóteses mantendo a chance de qualquer falso positivo no nível escolhido, aqui 4%. A parte com o menor valor p tem de passar a 2%; só então a outra é comparada com 4%.
-- *2% e 4%*: níveis de significância unilaterais, o maior valor p que ainda conta como sustentação.
-- *Teste t corrigido para reamostragem*: o teste t com a correção de Nadeau e Bengio, que aumenta a variância do ganho médio para levar em conta a dependência entre os ganhos.
-- *Jackknife*: o ganho é recalculado deixando de fora um participante por vez, e a dispersão desses valores dá um segundo erro-padrão.
-- *Verificação da regra dos dois métodos*: uma execução das funções do programa em dados sintéticos sem ganho verdadeiro, que mede com que frequência a regra da 1b declara ganho a 4%. A regra reprova se essa taxa passar de 5% em algum cenário. A verificação rodou com o programa desta versão e aprovou a regra (maior taxa 2,00%; `simulacoes/verificacao_dois_metodos/`); se uma função que ela usa mudar antes do congelamento, ela roda de novo, e a 1b só recebe veredito se ela aprovar.
-- *Classe 1*: os critérios automáticos de cada gravação (saturação, fala cortada no começo ou no fim); a gravação que reprova é excluída (campo 21).
-- *Veredito*: a decisão registrada sobre uma parte da hipótese 1, sustentada ou não sustentada. Uma parte fica sem veredito quando vale um dos motivos registrados, por exemplo menos de três participantes elegíveis.
-- *Avaliação oficial*: a execução única dos três sistemas nas gravações de teste (`scripts/avaliar_estudo.py`); ela grava os arquivos que o programa de análise lê.
-- *Escuta*: uma pessoa ouve cada gravação e marca as que não têm fala do adolescente ou têm a voz de outra pessoa (classe 2, campo 21).
+Uma versão inicial do sistema, testada com a voz do próprio pesquisador, escolhia sozinha a camada do modelo de fala que acertava mais. Ela escolheu a primeira camada, que guarda principalmente o som da gravação, e acertou quase todas as frases num teste em que as gravações de treino e de teste vinham de uma sessão só. Numa demonstração ao vivo, em 7 de agosto de 2026, com a mesma voz em outro dia e outro computador, errou com confiança máxima. As gravações daquela sessão tinham sido feitas em sequência, com poucos minutos entre elas, e as condições da gravação bastavam para separar as frases.
+
+Desde então, as gravações de treino e de teste vêm sempre de sessões diferentes, gravadas em dias diferentes, e a configuração de cada sistema é escolhida só com as sessões de treino.
 
 ## Versões
 
@@ -144,6 +144,19 @@ python ../conferir_simulacao.py /tmp/frases_faltantes.json resultados/frases_fal
 
 Cada saída publicada registra qual versão do programa de análise a produziu ([docs/reproduce.md](docs/reproduce.md), seção 6). O arquivo `simulacoes/Simulacoes_tabelas.md` é gerado das saídas publicadas por `simulacoes/gerar_tabelas.py` (a versão em português, `Simulacoes_tabelas.pt-BR.md`, com `--idioma pt`), e `python simulacoes/gerar_tabelas.py --verificar` confere que o arquivo ainda corresponde a elas. A verificação da regra da 1b está em `simulacoes/verificacao_dois_metodos/`, e o [docs/reproduce.md](docs/reproduce.md), seção 3, mostra como comparar a identidade dela com o código.
 
+## Termos usados nesta página
+
+- *Campo N*: um campo numerado do formulário OSF Preregistration; o campo 23, por exemplo, lista as análises exploratórias.
+- *Procedimento de Holm*: um modo de testar duas hipóteses mantendo a chance de qualquer falso positivo no nível escolhido, aqui 4%. A parte com o menor valor p tem de passar a 2%; só então a outra é comparada com 4%.
+- *2% e 4%*: níveis de significância unilaterais, o maior valor p que ainda conta como sustentação.
+- *Teste t corrigido para reamostragem*: o teste t com a correção de Nadeau e Bengio, que aumenta a variância do ganho médio para levar em conta a dependência entre os ganhos.
+- *Jackknife*: o ganho é recalculado deixando de fora um participante por vez, e a dispersão desses valores dá um segundo erro-padrão.
+- *Verificação da regra dos dois métodos*: uma execução das funções do programa em dados sintéticos sem ganho verdadeiro, que mede com que frequência a regra da 1b declara ganho a 4%. A regra reprova se essa taxa passar de 5% em algum cenário. A verificação rodou com o programa desta versão e aprovou a regra (maior taxa 2,00%; `simulacoes/verificacao_dois_metodos/`); se uma função que ela usa mudar antes do congelamento, ela roda de novo, e a 1b só recebe veredito se ela aprovar.
+- *Classe 1*: os critérios automáticos de cada gravação (saturação, fala cortada no começo ou no fim); a gravação que reprova é excluída (campo 21).
+- *Veredito*: a decisão registrada sobre uma parte da hipótese 1, sustentada ou não sustentada. Uma parte fica sem veredito quando vale um dos motivos registrados, por exemplo menos de três participantes elegíveis.
+- *Avaliação oficial*: a execução única dos três sistemas nas gravações de teste (`scripts/avaliar_estudo.py`); ela grava os arquivos que o programa de análise lê.
+- *Escuta*: uma pessoa ouve cada gravação e marca as que não têm fala do adolescente ou têm a voz de outra pessoa (classe 2, campo 21).
+
 ## Dados e privacidade
 
 Não há gravações, transcrições, sistemas treinados nem dados por gravação de participantes neste repositório, e nada disso será publicado: a voz pode identificar quem fala.
@@ -164,7 +177,7 @@ Os pictogramas foram criados por Sergio Palao para o ARASAAC (https://arasaac.or
 
 ## Como citar
 
-Para citar o estudo, cite o registro no OSF, cujo DOI entra aqui quando ele for publicado. Para citar o código, use o `CITATION.cff`.
+Para citar o estudo, cite o registro no OSF: https://doi.org/10.17605/OSF.IO/R3M26. Para citar o código, use o `CITATION.cff`.
 
 ## Autor
 
