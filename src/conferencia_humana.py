@@ -9,9 +9,10 @@ Sem fala do adolescente ou com voz de outra pessoa: classe 2, a gravação sai d
 condições. Fala cortada: só descritiva (a exclusão é da classe 1). Incerta: fica na análise,
 vai para a segunda escuta e entra na sensibilidade do campo 23, item 6.
 
-Segunda escuta. A pesquisadora responsável repete a escuta em 20% das gravações de cada
-participante, sorteadas com semente registrada, e em toda gravação marcada como incerta. A
-concordância é calculada só nas sorteadas, por item, e não muda a classificação.
+Segunda escuta. A pesquisadora responsável, ou um segundo ouvinte designado por ela, repete
+a escuta em 20% das gravações de cada participante, sorteadas com semente registrada, e em
+toda gravação marcada como incerta. A concordância é calculada só nas sorteadas, por item, e
+não muda a classificação.
 
 Começo da fala. O pesquisador marca o começo em 20% das gravações de consistência de cada
 participante, sorteadas. A diferença absoluta entre o começo manual e o automático sai com a

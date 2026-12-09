@@ -1,147 +1,175 @@
 # AFI-Talk
 
-Reconhecimento personalizado de frases funcionais produzidas por adolescentes com apraxia de fala na infância, em português brasileiro.
+AFI-Talk é o código de um estudo pré-registrado de reconhecimento de fala para adolescentes com apraxia de fala na infância (AFI), em português brasileiro. O estudo pergunta se um reconhecedor treinado com poucas gravações de um adolescente identifica qual de doze frases do dia a dia ele está repetindo com mais acerto do que o Whisper e do que o mesmo tipo de reconhecedor treinado com outros adolescentes com AFI.
 
-Este repositório reúne o programa de análise, a página de gravação e as simulações de um estudo que será pré-registrado no OSF antes do início da coleta. Ele não contém dados de participantes. [English version](README.md).
+**Situação (dezembro de 2026).** O estudo está pré-registrado e nenhum participante foi gravado ainda. O programa de análise deste repositório não está congelado.
+
+**Pré-registro (OSF):** https://doi.org/10.17605/OSF.IO/XXXXX. Tem os 24 campos do formulário OSF Preregistration; entre os anexos estão um Protocolo detalhado, a lista das doze frases e as tabelas de simulação, que são o `simulacoes/Simulacoes_tabelas.pt-BR.md` deste repositório. O pré-registro manda onde este repositório diferir dele.
+
+**Onde está cada regra registrada.** O [docs/osf_map.md](docs/osf_map.md) percorre os campos do pré-registro que têm regra no programa e dá, para cada regra, a função que a implementa e o teste que a confere e, no fim, as regras registradas que esta versão ainda não implementa ou implementa só em parte. O programa de análise só é congelado depois de essas estarem implementadas e testadas; até lá, ele rotula os próprios resultados como incompletos. O repositório não tem dado de participante nem resultado do estudo.
+
+Links: [repositório da página de gravação (coleta-afi)](https://github.com/marco-cunha-21/coleta-afi) · [English version](README.md)
 
 ## O estudo
 
-Reconhecedores de fala treinados sobretudo com fala típica erram mais em fala alterada, e na apraxia de fala na infância (AFI) a mesma palavra pode ser produzida de forma diferente a cada tentativa. O estudo mede quanto um reconhecedor ganha com poucas gravações da fala do próprio usuário, numa tarefa de conjunto fechado: identificar qual de doze frases do dia a dia foi pedida ao adolescente com AFI.
+Reconhecedores de fala treinados sobretudo com fala típica tendem a errar mais em fala atípica. Estudos anteriores com outros distúrbios de fala, citados no pré-registro, encontraram menos erros em reconhecedores adaptados às gravações da própria pessoa do que em reconhecedores gerais. Este estudo pergunta se isso vale para adolescentes com AFI, numa tarefa fechada: o adolescente ouve uma frase-modelo e a repete, e cada sistema tem de dizer qual das doze frases foi pedida.
 
-Doze adolescentes com AFI e doze com desenvolvimento típico, de 12 a 18 anos, gravam seis sessões no celular da família, em dias diferentes, sempre no mesmo lugar: em casa ou no consultório da fonoaudióloga do adolescente. As hipóteses tratam dos adolescentes com AFI; o grupo com desenvolvimento típico é uma referência descritiva. As sessões 1 e 2 dão as gravações de treino (quatro por frase em cada), as sessões 3 e 4 trazem o bloco de consistência, usado só na hipótese 2 (doze repetições de cada uma de oito frases, quatro frases por sessão), e as sessões 5 e 6 são o teste reservado (três gravações por frase em cada).
+Cada participante grava seis sessões no celular da família, em dias diferentes, sempre no mesmo lugar (em casa ou no consultório da fonoaudióloga do adolescente):
+
+| Sessões | Papel | Conteúdo | Gravações |
+|---|---|---|---|
+| 1 e 2 | treino | as doze frases, quatro repetições de cada por sessão | 96 |
+| 3 e 4 | consistência (só a hipótese 2) | oito das frases, em blocos de doze repetições, quatro frases por sessão | 96 |
+| 5 e 6 | teste reservado | as doze frases, três repetições de cada por sessão | 72 |
+
+Nenhum sistema vê as gravações de consistência ou de teste no treino. As hipóteses são decididas no grupo com AFI; o grupo com desenvolvimento típico cumpre o mesmo protocolo, como referência descritiva.
 
 Três sistemas classificam as mesmas gravações de teste:
 
-| Sistema | Treinado com | Modelo |
+| Sistema | Treinado com | Como funciona |
 |---|---|---|
-| Personalizado | as gravações de treino do próprio adolescente, até oito por frase | classificador de vizinho mais próximo (k = 1) ou de regressão logística sobre a média das representações congeladas do XLSR-53 (wav2vec 2.0) na camada 12 ou 18; camada e classificador são escolhidos por participante, só com as sessões de treino |
-| Entre-pessoas igualado | a mesma quantidade de gravações por frase e sessão, de outros adolescentes com AFI | o mesmo procedimento |
-| Genérico | nenhum dado do estudo | Whisper medium (via WhisperX), em transcrição livre em português; a transcrição é associada à mais parecida das doze frases por semelhança de caracteres |
+| Personalizado | as gravações de treino do próprio adolescente (até oito por frase) | o modelo wav2vec 2.0 XLSR-53, congelado, transforma cada gravação num vetor; um classificador de vizinho mais próximo ou de regressão logística, escolhido por participante só com as sessões de treino, indica a frase |
+| Entre-pessoas igualado | a mesma quantidade de gravações de treino por frase e sessão, de outros adolescentes com AFI | o mesmo procedimento; a quantidade de fala fica fixa, e muda de quem é a fala, junto com o celular e a sala dessa pessoa |
+| Genérico | nenhum dado do estudo | o Whisper medium (via WhisperX) transcreve a gravação livremente, e a transcrição é associada à mais parecida das doze frases |
 
-A hipótese 1 compara o Personalizado com os outros pelo ganho de cada participante na taxa média de acerto por frase, em testes unilaterais a 4 %, numa sequência fixa: 1a contra o Genérico, 1b contra o Entre-pessoas igualado e 1c contra o Whisper restrito às doze frases por escolha forçada, em que o Whisper pontua cada frase como transcrição da gravação e a mais provável é a escolhida. A comparação igualada pergunta se, com a mesma quantidade de fala, as gravações do próprio usuário valem mais que as de outros usuários com AFI. A hipótese 2, exploratória, pergunta se as frases que o adolescente produz com mais variação acústica entre repetições são as que o Personalizado mais erra. As regras de exclusão, de dados faltantes e de parada, e cada limiar de decisão, serão fixados no pré-registro, registrado antes da primeira gravação de participante.
+Da gravação às hipóteses:
 
-## Situação
+```mermaid
+flowchart LR
+  A[Gravação no celular da família] --> B[Padronização do áudio e critérios automáticos de qualidade]
+  B --> C[Personalizado]
+  B --> D[Entre-pessoas igualado]
+  B --> E[Genérico: Whisper]
+  C --> F[UAR por participante e sistema]
+  D --> F
+  E --> F
+  F --> G[Hipótese 1: ganhos do Personalizado]
+  B --> H[Índice de variabilidade das gravações de consistência]
+  H --> I[Hipótese 2]
+  C -->|acerto por frase| I
+```
 
-Em 16 de novembro de 2026.
+As doze frases:
 
-| | |
-|---|---|
-| Ética | aprovado pelo Comitê de Ética em Pesquisa do Centro de Ciências da Saúde da Universidade Federal da Paraíba (CAAE 00394526.8.0000.5188; parecer 8.739.574, de 17 de setembro de 2026) |
-| Recrutamento | encerrado; 12 adolescentes com AFI e 12 com desenvolvimento típico, todos incluídos antes de qualquer sessão |
-| Pré-registro | em preparação no OSF; o link será incluído aqui antes da primeira sessão |
-| Coleta | não começou; nenhuma gravação de participante existe |
-| Análise | única, depois do fim da coleta, por uma versão congelada deste programa, identificada por tag e hash |
+| | | | |
+|---|---|---|---|
+| me ajuda | estou com dor | preciso descansar | não quero |
+| espera um pouco | deixa eu fazer | vamos conversar | posso ir junto |
+| vem aqui | não estou bem | eu não gosto | eu consigo |
 
-Este commit é anterior ao pré-registro. O programa de análise e as simulações da hipótese 1b ainda seguem um plano anterior, em que a escolha forçada e a comparação igualada eram testadas juntas pelo procedimento de Holm e o treino igualado era sorteado, frase a frase, entre todas as gravações dos doadores. No código, a escolha forçada é o degrau 2 (`degrau_2`) da H1a, e o rótulo H1b de `CONTRASTES_DA_H1` designa uma comparação descritiva com o Entre-pessoas completo. Onde o código e o pré-registro divergirem, vale o pré-registro, e a versão congelada vai implementá-lo.
+**Desfecho.** Para cada participante e sistema, a taxa média de acerto por frase (UAR): a proporção de gravações de teste identificadas corretamente dentro de cada frase, com a média entre as frases, de modo que cada frase pesa o mesmo. O acaso é 1/12 (8,33%). O ganho de um participante é a UAR do Personalizado menos a UAR do sistema de comparação.
+
+**Hipótese 1 (confirmatória)**, em três partes:
+
+- **1a.** Personalizado contra Genérico: teste t de uma amostra sobre o ganho médio.
+- **1b.** Personalizado contra Entre-pessoas igualado. É sempre calculada e relatada, e recebe veredito qualquer que seja o resultado da 1a. Cada sistema igualado é treinado com os outros participantes, e por isso os ganhos não são independentes; a 1b só é sustentada se dois erros-padrão que levam isso em conta (o teste t corrigido para reamostragem e o jackknife por participante) indicarem ganho.
+- **1c.** Personalizado contra o Whisper restrito às doze frases (escolha forçada: o Whisper pontua cada frase escrita como transcrição da gravação, em três versões da nota). O valor p dela é o maior dos três, um por versão.
+
+A 1a e a 1b são testadas juntas pelo procedimento de Holm a 4% unilateral: o menor dos dois valores p é comparado com 2%, e o outro com 4%. Se uma das duas ficar sem veredito, a outra é testada sozinha a 4%. A 1c é testada a 4% só se a 1a e a 1b forem sustentadas. Se a verificação da regra dos dois métodos reprovar a regra, a 1b sai sem veredito. As regras completas, com elegibilidade, dados faltantes e cada limiar, estão no pré-registro.
+
+**Hipótese 2 (exploratória)** pergunta se, dentro de cada adolescente, as frases produzidas com mais variação acústica entre repetições (um índice espaço-temporal da envoltória de amplitude, calculado nos blocos de consistência) são as que o Personalizado acerta menos.
+
+O resultado traz ainda, sem veredito, o ganho do Personalizado sobre o Whisper large-v3 e as análises exploratórias do campo 23.
+
+**Alcance.** A tarefa é a imitação imediata de uma frase-modelo, com o mesmo lugar, o mesmo celular e a mesma posição em todas as sessões. O estudo não mede reconhecimento em conversa, e os vereditos vão valer para estas doze frases nesta tarefa.
+
+**Termos usados nesta página.**
+
+- *Campo N*: um campo numerado do formulário OSF Preregistration; o campo 23, por exemplo, lista as análises exploratórias.
+- *Procedimento de Holm*: um modo de testar duas hipóteses mantendo a chance de qualquer falso positivo no nível escolhido, aqui 4%. A parte com o menor valor p tem de passar a 2%; só então a outra é comparada com 4%.
+- *2% e 4%*: níveis de significância unilaterais, o maior valor p que ainda conta como sustentação.
+- *Teste t corrigido para reamostragem*: o teste t com a correção de Nadeau e Bengio, que aumenta a variância do ganho médio para levar em conta a dependência entre os ganhos.
+- *Jackknife*: o ganho é recalculado deixando de fora um participante por vez, e a dispersão desses valores dá um segundo erro-padrão.
+- *Verificação da regra dos dois métodos*: uma execução das funções do programa em dados sintéticos sem ganho verdadeiro, que mede com que frequência a regra da 1b declara ganho a 4%. A regra reprova se essa taxa passar de 5% em algum cenário. A verificação rodou com o programa desta versão e aprovou a regra (maior taxa 2,00%; `simulacoes/verificacao_dois_metodos/`); se uma função que ela usa mudar antes do congelamento, ela roda de novo, e a 1b só recebe veredito se ela aprovar.
+- *Classe 1*: os critérios automáticos de cada gravação (saturação, fala cortada no começo ou no fim); a gravação que reprova é excluída (campo 21).
+- *Veredito*: a decisão registrada sobre uma parte da hipótese 1, sustentada ou não sustentada. Uma parte fica sem veredito quando vale um dos motivos registrados, por exemplo menos de três participantes elegíveis.
+- *Avaliação oficial*: a execução única dos três sistemas nas gravações de teste (`scripts/avaliar_estudo.py`); ela grava os arquivos que o programa de análise lê.
+- *Escuta*: uma pessoa ouve cada gravação e marca as que não têm fala do adolescente ou têm a voz de outra pessoa (classe 2, campo 21).
+
+## Versões
+
+| Commit | Data | O que é |
+|---|---|---|
+| `ad973ae` (tag `v0.1-referencia`) | 19 de outubro de 2026 | commit de referência citado pelo pré-registro; antecede o registro e ainda aplica regras anteriores |
+| `a7db284` | 16 de novembro de 2026 | acrescenta três simulações citadas pelo pré-registro, os README em inglês e em português e o arquivo de citação; o programa de análise não muda |
+| commits depois de `a7db284` | a partir de 5 de dezembro de 2026 | implementa a maior parte das regras registradas (as que faltam estão em [docs/osf_map.md](docs/osf_map.md)); ver [CHANGELOG.md](CHANGELOG.md) e [docs/differences_from_reference_commit.md](docs/differences_from_reference_commit.md) |
+| tag `v1.0-congelada` | ainda não | a versão congelada, a única que processa gravações de participantes |
+
+O histórico nunca é reescrito: toda mudança depois do commit de referência é um commit novo. A versão congelada é identificada pelo commit e pelo SHA-256 do conjunto de arquivos do programa de análise (`python analise/analise_do_estudo.py --hashes`), publicados por atualização datada do pré-registro antes de ela processar qualquer gravação de participante (campo 18).
 
 ## Pastas
 
-| Pasta | Conteúdo |
+| Caminho | Conteúdo |
 |---|---|
-| `src/` | pré-processamento do áudio, extração das representações do XLSR-53, classificadores, divisão por sessão, os três sistemas, transcrição pelo Whisper e escolha forçada |
-| `inconsistencia/` | o índice espaço-temporal (STI), calculado sobre a envoltória de amplitude, usado na hipótese 2 |
-| `analise/` | o programa de análise, rodado uma única vez depois da coleta, e `chaves.json`, com as definições congeladas dele |
-| `simulacoes/` | simulações com dados sintéticos que estimam poder e taxa de falso positivo |
-| `pagina_coleta/` | cópia de trabalho da página de gravação |
+| `analise/` | o programa de análise (linha de comando em `analise_do_estudo.py`, módulos em `estudo/`) e as definições congeladas dele (`chaves.json`) |
+| `src/` | padronização do áudio e medidas da classe 1, representações do XLSR-53, classificadores, escolha da configuração, os sistemas Personalizado, Entre-pessoas e Entre-pessoas igualado, transcrição pelo Whisper e escolha forçada, avaliação oficial e exportação, o receptor da página de gravação, o banco de gravações, as regras da escuta e a retirada |
+| `inconsistencia/` | o índice de variabilidade usado na hipótese 2 |
+| `scripts/` | pontos de entrada pela linha de comando: treino dos sistemas Personalizados, avaliação oficial, ingestão, conferência técnica, dados sintéticos, demonstração, verificação da regra dos dois métodos, retirada |
+| `simulacoes/` | simulações com dados sintéticos usadas para planejar a análise, as saídas publicadas em `resultados/` e `Simulacoes_tabelas.md`, as tabelas que o pré-registro cita |
+| `pagina_coleta/` | os pictogramas ARASAAC mostrados na página de gravação e os identificadores deles; a página fica no repositório coleta-afi |
+| `tests/` | os testes, agrupados por campo do pré-registro |
+| `docs/` | guia de reprodução, mapa do pré-registro para o código, diferenças em relação ao commit de referência, formato dos arquivos de entrada do programa de análise ([docs/input_files.md](docs/input_files.md)), política de dados (em inglês) |
+| `config.yaml` | o desenho registrado: frases, sessões, configurações, revisões dos modelos e os SHA-256 |
 
-O `config.yaml` guarda as definições do estudo (frases, sessões, revisões dos modelos e seus SHA-256), e o `requirements.txt` lista as dependências do sistema completo. Alguns trechos de código e comentários citam módulos do repositório de trabalho do projeto que ainda não estão aqui, como `src/agenda.py`, `src/io_store.py`, `src/receptor.py`, o servidor local e os testes; eles entram neste repositório quando o programa de análise for congelado.
+Identificadores, comentários, mensagens do programa e as chaves dos arquivos de resultado estão em português. O [docs/osf_map.md](docs/osf_map.md#glossary) tem um glossário dos nomes do código para os termos do pré-registro (em inglês), e o [tests/README.md](tests/README.md) lista as pastas de teste (`campo_NN_...` é o campo NN).
 
-## Simulações
+## Como rodar
 
-As simulações usam só `numpy` e `scipy` (versões em `simulacoes/requirements.txt`) e nenhuma gravação. Cada programa grava em `resultados/` um JSON com a semente, as versões dos pacotes e o SHA-256 do programa de análise, e o `tabela.py` de cada pasta resume esses arquivos em `resultados/tabelas.md`. Duas saídas são mais simples: o arquivo de calibração de `sequencia_completa.py` e o `sorteio_doadores.json`, que registra só a semente e o tamanho da rodada. São as tabelas citadas no rascunho do pré-registro e no relatório do projeto. Os comandos abaixo rodam um cenário cada; os outros arquivos de `resultados/` mudam só o argumento do cenário.
+Ambiente de referência: macOS arm64, Python 3.12. Nada abaixo baixa modelo nem toca em dado de participante. No Linux sem GPU, acrescente `--extra-index-url https://download.pytorch.org/whl/cpu` à linha do `pip install`.
 
-**Hipótese 1a (Personalizado contra Genérico).**
+```
+git clone https://github.com/marco-cunha-21/afi-talk.git
+cd afi-talk
+python3.12 -m venv .venv && . .venv/bin/activate
+pip install -r requirements.lock
+python analise/analise_do_estudo.py --help
+python scripts/demonstracao.py /tmp/afi-demo                 # alguns segundos
+python -m pytest tests -q --disable-warnings                 # cerca de 15 minutos na máquina de referência
+```
+
+- A demonstração grava um conjunto de dados sintéticos, roda a análise nele e imprime um resumo dos vereditos, em português, como todas as mensagens do programa.
+- Os testes que precisam dos modelos reais ou do ambiente do WhisperX só rodam com `AFI_TESTES_REAIS=1`.
+- O sistema Genérico roda num segundo ambiente (`requirements-whisperx.lock.txt`), chamado por subprocesso.
+- No modo padrão, o programa de análise só roda a partir de um clone Git limpo; fora disso, ele para e indica `--modo em_verificacao`.
+
+Detalhes, com os tempos de execução e o modo de esconder os avisos esperados da suíte de testes: [docs/reproduce.md](docs/reproduce.md) (em inglês).
+
+**Simulações.** Precisam só de numpy e scipy (`simulacoes/requirements.txt`) e não usam gravação nenhuma. Para refazer uma simulação publicada e compará-la com o resultado publicado (cerca de um minuto):
 
 ```
 cd simulacoes/h1
-python a_nivel.py S1 20000 resultados/nivel_S1.json
-python a_h1.py S2 5000 resultados/alternativas_S2.json 3,4,5,6,8,10,12 0.04
-python frases_como_amostra.py resultados/frases_como_amostra.json 4000
-python frases_faltantes.py resultados/frases_faltantes.json 2000
-python frases_seis_ou_mais.py resultados/frases_seis_ou_mais.json 4000
-python misturas_media_nula.py resultados/misturas_media_nula.json 20000
-python tabela.py
+python frases_faltantes.py /tmp/frases_faltantes.json 2000
+python ../conferir_simulacao.py /tmp/frases_faltantes.json resultados/frases_faltantes.json
 ```
 
-| Programa | O que mede |
-|---|---|
-| `a_nivel.py` | poder e taxa de falso positivo do teste t de uma amostra em níveis de 2,5 % a 5 %, com 3 a 12 participantes e ganho verdadeiro de 0, 10 ou 15 pontos percentuais, nos cenários S1 a S9; é a base do nível de 4 % |
-| `a_h1.py` | compara o teste t com o t de Johnson, o bootstrap-t, a permutação de sinais, o teste de Wilcoxon e dois testes de média aparada (20 %), todos no mesmo nível, nos cenários S1 a S4 e S9 |
-| `frases_como_amostra.py` | a taxa de falso positivo com as doze frases fixas e quando o resultado é lido como válido para outras frases |
-| `frases_faltantes.py` | a regra registrada para frases faltantes, com perda ao acaso ou maior quando o ganho é baixo |
-| `frases_seis_ou_mais.py` | o mesmo cenário, com o teste restrito a quem mantém seis ou mais frases |
-| `misturas_media_nula.py` | o teste t, a permutação de sinais e o Wilcoxon quando poucos participantes perdem muito e os demais ganham pouco, com média nula |
-
-| Cenário | Como o ganho varia entre os participantes |
-|---|---|
-| S1 | de forma simétrica, sem cauda |
-| S2 | o Personalizado falha em 20 % dos participantes |
-| S3 | o Personalizado falha muito em 10 % dos participantes |
-| S4 | o Genérico falha em 20 % dos participantes |
-| S5 | participantes agrupados de três em três por serviço de atendimento, com a conclusão lida como válida para outros serviços |
-| S6 | metade dos participantes num só serviço e os demais em serviços separados, com a conclusão lida como válida para outros serviços |
-| S7 | como S5, com a conclusão lida só para os serviços da amostra |
-| S8 | S2 e S5 juntos |
-| S9 | ganhos com assimetria forte à esquerda (cauda exponencial de perdas) |
-
-**Hipótese 1b (Personalizado contra Entre-pessoas igualado).** Cada sistema igualado é treinado com gravações dos outros participantes, e por isso os ganhos não são independentes. Seis cenários sintéticos (`mundos` no código), cada um com 3, 5, 8 e 12 participantes; os comandos abaixo rodam um deles:
-
-```
-cd simulacoes/entre_pessoas
-python h1b_igualado_dois_metodos.py entre_media 8 10000 resultados/entre_media_N8.json 2000
-python t_comum_igualado.py entre_media 8 10000 resultados/t_comum/entre_media_N8.json 2000
-python tabela.py
-```
-
-`h1b_igualado_dois_metodos.py` mede o falso positivo e o poder da regra registrada, que exige que o t corrigido de Nadeau e Bengio (2003), adaptado à saída de um participante por vez, e o jackknife por participante indiquem ganho. `t_comum_igualado.py` aplica o teste t comum aos mesmos estudos; a taxa de falso positivo dele passa de 4 % à medida que os falantes diferem mais e chega a cerca de 13 % em `entre_alta`. Em `nulo_exato` e `nulo_heterogeneo`, a fala do próprio adolescente não traz vantagem. Em `entre_baixa`, `entre_media` e `entre_alta`, a variação própria de cada falante em cada frase cresce, e com ela a vantagem das gravações do próprio falante; `pior_caso` mantém a variação de `entre_media` e aumenta o deslocamento comum a todas as frases do falante (voz e aparelho), os efeitos de sessão e a heterogeneidade entre falantes.
-
-`entre_pessoas_sorteio/sorteio_doadores.py` compara, no mesmo gerador, o sorteio anterior do treino igualado (em cada frase e sessão, quatro gravações sorteadas entre todas as gravações dos doadores) com o sorteio registrado (os mesmos quatro doadores em todas as frases de uma sessão, uma gravação de cada), e relata também uma variante com os mesmos doadores nas duas sessões. As simulações de `entre_pessoas` e de `sequencia` ainda usam o sorteio anterior. O programa roda na própria pasta e grava `sorteio_doadores.json` nela:
-
-```
-cd simulacoes/entre_pessoas_sorteio
-python sorteio_doadores.py ../entre_pessoas
-```
-
-**Sequência anterior.** `sequencia/sequencia_completa.py` mede a taxa de erro por família e o poder de cada passo do plano anterior, com 3, 5, 8 e 12 participantes. O programa também relata a hipótese 1b testada a 4 % logo depois da 1a, a ordem prevista para o pré-registro.
-
-```
-cd simulacoes/sequencia
-python sequencia_completa.py cal resultados/calibracao.json
-python sequencia_completa.py A 12 10000 resultados/a12.json resultados/calibracao.json
-python tabela.py
-```
-
-## Página de gravação
-
-As famílias usam a página publicada a partir do repositório [coleta-afi](https://github.com/marco2112collavinicunha-tech/coleta-afi), aberta por um link pessoal no próprio celular. A versão usada na coleta tem três botões em cada gravação (Ouvir, Gravar e Parar), seguidos de uma confirmação antes do envio, e será publicada lá antes da primeira sessão, com o commit e o SHA-256 de cada arquivo informados no pré-registro. A pasta `pagina_coleta/` é a cópia de trabalho.
-
-O adolescente vê só os pictogramas da frase, sem texto escrito, para que a tarefa não vire leitura em voz alta; a família pode ver a frase escrita antes de gravar, e ela some enquanto o microfone está ligado. A página toca a frase-modelo com o microfone desligado, grava a imitação do adolescente em WAV de 16 bits, sem compressão, e envia ao endereço que vem no link.
-
-| Arquivo | Função |
-|---|---|
-| `index.html` | a sessão de gravação: pictogramas, frase-modelo, gravação e envio |
-| `captura.js` | gravação pelo microfone (Web Audio API), conversão para WAV e envio |
-| `agenda.js` e `rng_python.js` | a ordem das gravações de cada sessão e a divisão das frases de consistência entre as sessões 3 e 4, sorteadas com sementes formadas pela semente do estudo, pelo código do participante e pela sessão, iguais às do módulo `random` do Python |
-| `trava_de_participante.js` | bloqueia a sessão de um participante enquanto algum item do protocolo estiver pendente |
-| `protocolo.json` | o protocolo de coleta: sessões, frases e pictogramas |
-| `diagnostico.html` e `diagnostico_microfone.js` | teste do microfone, só com códigos de engenharia (`ENG###`), que não grava nem envia nada |
-
-O endereço de envio e a chave de cada família vêm no link pessoal e não estão no código. As gravações da frase-modelo, feitas por uma fonoaudióloga da equipe, não estão neste repositório.
-
-Os pictogramas de `pagina_coleta/pictogramas/` são do ARASAAC (arasaac.org), de autoria de Sergio Palao, propriedade do Governo de Aragão, sob a licença CC BY-NC-SA. Um deles foi adaptado pelo projeto (`3345_sem_texto.png`, sem o texto do balão) e segue a mesma licença.
+Cada saída publicada registra qual versão do programa de análise a produziu ([docs/reproduce.md](docs/reproduce.md), seção 6). O arquivo `simulacoes/Simulacoes_tabelas.md` é gerado das saídas publicadas por `simulacoes/gerar_tabelas.py` (a versão em português, `Simulacoes_tabelas.pt-BR.md`, com `--idioma pt`), e `python simulacoes/gerar_tabelas.py --verificar` confere que o arquivo ainda corresponde a elas. A verificação da regra da 1b está em `simulacoes/verificacao_dois_metodos/`, e o [docs/reproduce.md](docs/reproduce.md), seção 3, mostra como comparar a identidade dela com o código.
 
 ## Dados e privacidade
 
-Nenhuma gravação ou dado de participante está neste repositório, e nenhuma gravação será publicada: a voz pode identificar quem fala, e o estudo não divulga as gravações. Sistemas treinados com gravações de participantes também não serão publicados, porque o classificador de vizinho mais próximo guarda as representações das gravações de treino. Resultados por participante aparecem só pelo código de participante.
+Não há gravações, transcrições, sistemas treinados nem dados por gravação de participantes neste repositório, e nada disso será publicado: a voz pode identificar quem fala.
+
+- Os resultados por participante aparecem só pelo código.
+- Dos resultados da avaliação oficial (pasta `results/`) e da análise, só cinco arquivos se tornam públicos. O `scripts/versao_publica.py` grava e confere esses arquivos e recusa qualquer característica do participante (idade, sexo, aparelho, notas de escala e semelhantes) ao lado de um código. A lista está no [docs/data_policy.md](docs/data_policy.md).
+- Os sistemas treinados com gravações de participantes não são publicados, porque um classificador de vizinho mais próximo guarda as representações das gravações de treino.
+- As gravações ficam fora do repositório, sob códigos de participante, numa conta do projeto sob controle da pesquisadora responsável.
+- Uma retirada apaga o áudio do participante, as medidas derivadas e os sistemas treinados com as gravações dele, em todas as cópias. Um resultado já publicado não é refeito. O procedimento, com os passos manuais, está em [docs/data_policy.md](docs/data_policy.md).
+
+O estudo foi aprovado pelo Comitê de Ética em Pesquisa do Centro de Ciências da Saúde da Universidade Federal da Paraíba (CAAE 00394526.8.0000.5188; parecer 8.739.574, de 17 de setembro de 2026).
+
+## Página de gravação
+
+As famílias abrem a página por um link pessoal, no próprio celular. O adolescente vê só os pictogramas da frase, para que a tarefa não vire leitura em voz alta. Cada tomada tem três toques: Ouvir (toca a frase-modelo), Gravar e Parar. A página é publicada a partir do [repositório coleta-afi](https://github.com/marco-cunha-21/coleta-afi).
+
+Os pictogramas foram criados por Sergio Palao para o ARASAAC (https://arasaac.org), são propriedade do Governo de Aragão e são distribuídos sob a licença CC BY-NC-SA 4.0; um foi adaptado, com a retirada do texto de um balão de fala. A atribuição completa, como a licença exige: [ATTRIBUTION.md](ATTRIBUTION.md).
+
+## Como citar
+
+Para citar o estudo, cite o registro no OSF: https://doi.org/10.17605/OSF.IO/XXXXX. Para citar o código, use o `CITATION.cff`.
 
 ## Autor
 
 Marco Antonio Collavini Cunha
 
-## Como citar
-
-Veja o arquivo `CITATION.cff`. Cada versão usada no estudo, no pré-registro e no congelamento da análise, receberá uma tag.
-
 ## Licença
 
-Código sob a licença MIT (arquivo `LICENSE`). Os textos deste repositório estão sob a licença CC BY 4.0. Os pictogramas seguem a própria licença, CC BY-NC-SA.
+Código sob a licença MIT (`LICENSE`). Documentação e figuras sob CC BY 4.0 (`LICENSE-CONTENT.md`). Os pictogramas do ARASAAC mantêm a licença própria, CC BY-NC-SA 4.0 (`ATTRIBUTION.md`).
