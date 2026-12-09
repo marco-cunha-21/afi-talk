@@ -2,9 +2,9 @@
 
 AFI-Talk is the code of a preregistered study of speech recognition for adolescents with childhood apraxia of speech (CAS), in Brazilian Portuguese. The study asks whether a recognizer trained on a few recordings of one adolescent identifies which of twelve everyday phrases that adolescent is repeating more often than Whisper does, and more often than the same kind of recognizer trained on other adolescents with CAS.
 
-**Status (December 2026).** The study is preregistered and no participant has been recorded yet. The analysis program in this repository is not frozen.
+**Status (December 2026).** The preregistration is being registered on OSF and no participant has been recorded yet. The analysis program in this repository is not frozen.
 
-**Preregistration (OSF):** https://doi.org/10.17605/OSF.IO/XXXXX. It has the 24 fields of the OSF Preregistration form; its attachments include a Detailed Protocol, the list of the twelve phrases and the simulation tables, which are `simulacoes/Simulacoes_tabelas.md` of this repository. Where this repository and the preregistration differ, the preregistration prevails.
+**Preregistration (OSF):** the link and the DOI are added here when the registration is published. It has the 24 fields of the OSF Preregistration form; its attachments include a Detailed Protocol, the list of the twelve phrases and the simulation tables, which are `simulacoes/Simulacoes_tabelas.md` of this repository. Where this repository and the preregistration differ, the preregistration prevails.
 
 **Where each registered rule is.** [docs/osf_map.md](docs/osf_map.md) goes through the fields of the preregistration that have a rule in the program and gives, for each rule, the function that implements it and the test that checks it, and, at the end, the registered rules that this version does not implement yet or implements only in part. The analysis program is frozen only after those are implemented and tested; until then it labels its own results as incomplete. The repository holds no participant data and no study results.
 
@@ -164,7 +164,7 @@ The pictograms were created by Sergio Palao for ARASAAC (https://arasaac.org), a
 
 ## Citation
 
-To cite the study, cite the OSF registration: https://doi.org/10.17605/OSF.IO/XXXXX. To cite the code, use `CITATION.cff`.
+To cite the study, cite the OSF registration, whose DOI is added here when it is published. To cite the code, use `CITATION.cff`.
 
 ## Author
 

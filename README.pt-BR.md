@@ -2,9 +2,9 @@
 
 AFI-Talk é o código de um estudo pré-registrado de reconhecimento de fala para adolescentes com apraxia de fala na infância (AFI), em português brasileiro. O estudo pergunta se um reconhecedor treinado com poucas gravações de um adolescente identifica qual de doze frases do dia a dia ele está repetindo com mais acerto do que o Whisper e do que o mesmo tipo de reconhecedor treinado com outros adolescentes com AFI.
 
-**Situação (dezembro de 2026).** O estudo está pré-registrado e nenhum participante foi gravado ainda. O programa de análise deste repositório não está congelado.
+**Situação (dezembro de 2026).** O pré-registro está sendo registrado no OSF e nenhum participante foi gravado ainda. O programa de análise deste repositório não está congelado.
 
-**Pré-registro (OSF):** https://doi.org/10.17605/OSF.IO/XXXXX. Tem os 24 campos do formulário OSF Preregistration; entre os anexos estão um Protocolo detalhado, a lista das doze frases e as tabelas de simulação, que são o `simulacoes/Simulacoes_tabelas.pt-BR.md` deste repositório. O pré-registro manda onde este repositório diferir dele.
+**Pré-registro (OSF):** o link e o DOI entram aqui quando o registro for publicado. Tem os 24 campos do formulário OSF Preregistration; entre os anexos estão um Protocolo detalhado, a lista das doze frases e as tabelas de simulação, que são o `simulacoes/Simulacoes_tabelas.pt-BR.md` deste repositório. O pré-registro manda onde este repositório diferir dele.
 
 **Onde está cada regra registrada.** O [docs/osf_map.md](docs/osf_map.md) percorre os campos do pré-registro que têm regra no programa e dá, para cada regra, a função que a implementa e o teste que a confere e, no fim, as regras registradas que esta versão ainda não implementa ou implementa só em parte. O programa de análise só é congelado depois de essas estarem implementadas e testadas; até lá, ele rotula os próprios resultados como incompletos. O repositório não tem dado de participante nem resultado do estudo.
 
@@ -164,7 +164,7 @@ Os pictogramas foram criados por Sergio Palao para o ARASAAC (https://arasaac.or
 
 ## Como citar
 
-Para citar o estudo, cite o registro no OSF: https://doi.org/10.17605/OSF.IO/XXXXX. Para citar o código, use o `CITATION.cff`.
+Para citar o estudo, cite o registro no OSF, cujo DOI entra aqui quando ele for publicado. Para citar o código, use o `CITATION.cff`.
 
 ## Autor
 
